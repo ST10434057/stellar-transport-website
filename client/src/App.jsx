@@ -578,7 +578,8 @@ function App() {
           </div>
           <div className="container contact-row">
             <a href={`tel:${GENERAL_CONTACT.phoneLink}`}><Icon name="phone"/><span><small>Office telephone</small>{GENERAL_CONTACT.phoneDisplay}</span></a>
-            <a href={`mailto:${CONTACT.email}`}><Icon name="mail"/><span><small>Quotation enquiries</small>{CONTACT.email}</span></a>
+            <a href={`mailto:${CONTACT.email}`}><Icon name="mail"/><span><small>Quotation enquiries — Sangi</small>{CONTACT.email}</span></a>
+            <a href={`mailto:${VALERIO_CONTACT.email}`}><Icon name="mail"/><span><small>Quotation enquiries — Valerio</small>{VALERIO_CONTACT.email}</span></a>
             <a href={`mailto:${RECRUITMENT.email}`}><Icon name="clipboard"/><span><small>Careers and applications</small>{RECRUITMENT.email}</span></a>
           </div>
         </section>
