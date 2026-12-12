@@ -1,242 +1,458 @@
 [
   {
-    "src": "/images/gallery/fleet-lineup-wide.webp",
-    "thumb": "/images/gallery/thumbs/fleet-lineup-wide.webp",
-    "alt": "Fleet lineup at the Stellar Transport depot",
+    "src": "/images/stellar-originals/half2/_DSC5054 1.jpg",
+    "alt": "Stellar Transport specialist tanker and truck",
     "category": "Fleet",
-    "width": 1536,
-    "height": 880
+    "width": 5568,
+    "height": 3712,
+    "preview": "/images/stellar-previews/half2/_DSC5054 1.jpg"
   },
   {
-    "src": "/images/gallery/tanker-fleet-lineup.webp",
-    "thumb": "/images/gallery/thumbs/tanker-fleet-lineup.webp",
-    "alt": "Stellar Transport tanker fleet lined up for operations",
+    "src": "/images/stellar-originals/half1/_DSC4850.jpg",
+    "alt": "Stellar House \u2014 Stellar Transport main building",
+    "category": "Facilities",
+    "width": 5568,
+    "height": 3132,
+    "preview": "/images/stellar-previews/half1/_DSC4850.jpg"
+  },
+  {
+    "src": "/images/stellar-originals/half3/_DSC4979.jpg",
+    "alt": "Four Stellar Transport trucks representing the mixed fleet",
     "category": "Fleet",
-    "width": 720,
-    "height": 350
+    "width": 5568,
+    "height": 3132,
+    "preview": "/images/stellar-previews/half3/_DSC4979.jpg"
   },
   {
-    "src": "/images/gallery/stellar-standard-campaign.webp",
-    "thumb": "/images/gallery/thumbs/stellar-standard-campaign.webp",
-    "alt": "The Stellar Standard safety and service campaign",
-    "category": "Campaigns",
-    "width": 1280,
-    "height": 542
-  },
-  {
-    "src": "/images/gallery/bulk-trailer-rear.webp",
-    "thumb": "/images/gallery/thumbs/bulk-trailer-rear.webp",
-    "alt": "Rear view of a branded Stellar Transport bulk trailer",
-    "category": "Fleet",
-    "width": 960,
-    "height": 1280
-  },
-  {
-    "src": "/images/gallery/dangerous-goods-campaign.webp",
-    "thumb": "/images/gallery/thumbs/dangerous-goods-campaign.webp",
-    "alt": "Stellar Transport dangerous-goods campaign artwork",
-    "category": "Campaigns",
-    "width": 1280,
-    "height": 853
-  },
-  {
-    "src": "/images/gallery/fleet-panorama.webp",
-    "thumb": "/images/gallery/thumbs/fleet-panorama.webp",
-    "alt": "Panoramic view of Stellar Transport trucks and tankers",
+    "src": "/images/stellar-originals/half3/59d343de-0b86-4681-adbc-4f0804f78bbe.jpg",
+    "alt": "Stellar Transport bulk trailer and Iveco truck",
     "category": "Fleet",
     "width": 1280,
-    "height": 368
+    "height": 1252,
+    "preview": "/images/stellar-previews/half3/59d343de-0b86-4681-adbc-4f0804f78bbe.jpg"
   },
   {
-    "src": "/images/gallery/bulk-trailer-side.webp",
-    "thumb": "/images/gallery/thumbs/bulk-trailer-side.webp",
-    "alt": "Stellar Transport bulk trailer and truck at the depot",
-    "category": "Fleet",
-    "width": 1280,
-    "height": 1252
+    "src": "/images/stellar-originals/half2/_DSC4882.jpg",
+    "alt": "Stellar Transport truck in the workshop inspection bay",
+    "category": "Facilities",
+    "width": 5568,
+    "height": 3132,
+    "preview": "/images/stellar-previews/half2/_DSC4882.jpg"
   },
   {
-    "src": "/images/gallery/tanker-hero.webp",
-    "thumb": "/images/gallery/thumbs/tanker-hero.webp",
-    "alt": "Stellar Transport bulk tanker at the operations yard",
-    "category": "Fleet",
-    "width": 1234,
-    "height": 819
-  },
-  {
-    "src": "/images/gallery/digital-wireframe-truck.webp",
-    "thumb": "/images/gallery/thumbs/digital-wireframe-truck.webp",
-    "alt": "Digital wireframe logistics truck illustration",
-    "category": "Technology",
-    "width": 600,
-    "height": 600
-  },
-  {
-    "src": "/images/gallery/digital-truck-front.webp",
-    "thumb": "/images/gallery/thumbs/digital-truck-front.webp",
-    "alt": "Futuristic digital truck front illustration",
-    "category": "Technology",
-    "width": 642,
-    "height": 360
-  },
-  {
-    "src": "/images/gallery/global-logistics-network.webp",
-    "thumb": "/images/gallery/thumbs/global-logistics-network.webp",
-    "alt": "Digital global logistics network illustration",
-    "category": "Technology",
-    "width": 626,
-    "height": 351
-  },
-  {
-    "src": "/images/gallery/high-speed-logistics.webp",
-    "thumb": "/images/gallery/thumbs/high-speed-logistics.webp",
-    "alt": "High-speed road freight illustration",
-    "category": "Technology",
-    "width": 588,
-    "height": 327
-  },
-  {
-    "src": "/images/gallery/stellar-team.webp",
-    "thumb": "/images/gallery/thumbs/stellar-team.webp",
-    "alt": "Stellar Transport team gathered at the depot",
+    "src": "/images/stellar-originals/half1/12395f41-dc7a-4db8-b502-dd0d897fd83a.jpg",
+    "alt": "Stellar Transport staff and operations team",
     "category": "People",
-    "width": 1536,
-    "height": 1010
+    "width": 1600,
+    "height": 1052,
+    "preview": "/images/stellar-previews/half1/12395f41-dc7a-4db8-b502-dd0d897fd83a.jpg"
   },
   {
-    "src": "/images/gallery/tanker-yard.webp",
-    "thumb": "/images/gallery/thumbs/tanker-yard.webp",
-    "alt": "Stellar Transport tanker vehicle in the yard",
+    "src": "/images/stellar-originals/half1/_DSC4906.jpg",
+    "alt": "Stellar Transport fleet and specialist transport equipment",
     "category": "Fleet",
-    "width": 1500,
-    "height": 904
+    "width": 5568,
+    "height": 3132,
+    "preview": "/images/stellar-previews/half1/_DSC4906.jpg"
   },
   {
-    "src": "/images/gallery/liquid-tanker.webp",
-    "thumb": "/images/gallery/thumbs/liquid-tanker.webp",
-    "alt": "Stellar Transport liquid tanker vehicle",
+    "src": "/images/stellar-originals/half1/_DSC4945.jpg",
+    "alt": "Stellar Transport fleet and specialist transport equipment",
     "category": "Fleet",
-    "width": 1536,
-    "height": 1139
+    "width": 5568,
+    "height": 3712,
+    "preview": "/images/stellar-previews/half1/_DSC4945.jpg"
   },
   {
-    "src": "/images/gallery/dual-tankers.webp",
-    "thumb": "/images/gallery/thumbs/dual-tankers.webp",
-    "alt": "Two Stellar Transport tanker vehicles at the depot",
+    "src": "/images/stellar-originals/half2/_DSC4983.jpg",
+    "alt": "Stellar Transport fleet and specialist transport equipment",
+    "category": "Fleet",
+    "width": 5568,
+    "height": 3132,
+    "preview": "/images/stellar-previews/half2/_DSC4983.jpg"
+  },
+  {
+    "src": "/images/stellar-originals/half2/_DSC4940.jpg",
+    "alt": "Stellar Transport depot and workshop facilities",
+    "category": "Facilities",
+    "width": 5568,
+    "height": 3132,
+    "preview": "/images/stellar-previews/half2/_DSC4940.jpg"
+  },
+  {
+    "src": "/images/stellar-originals/half3/_DSC5047 1.jpg",
+    "alt": "Stellar Transport fleet and specialist transport equipment",
+    "category": "Fleet",
+    "width": 5568,
+    "height": 3712,
+    "preview": "/images/stellar-previews/half3/_DSC5047 1.jpg"
+  },
+  {
+    "src": "/images/stellar-originals/half1/_DSC5028.jpg",
+    "alt": "Stellar Transport fleet and specialist transport equipment",
+    "category": "Fleet",
+    "width": 5568,
+    "height": 3132,
+    "preview": "/images/stellar-previews/half1/_DSC5028.jpg"
+  },
+  {
+    "src": "/images/stellar-originals/half1/0d78fed6-b673-4726-82c9-458d3e84fb6a.jpg",
+    "alt": "Stellar Transport fleet and specialist transport equipment",
     "category": "Fleet",
     "width": 1280,
-    "height": 778
+    "height": 778,
+    "preview": "/images/stellar-previews/half1/0d78fed6-b673-4726-82c9-458d3e84fb6a.jpg"
   },
   {
-    "src": "/images/gallery/fleet-aerial.webp",
-    "thumb": "/images/gallery/thumbs/fleet-aerial.webp",
-    "alt": "Aerial view of the Stellar Transport fleet",
+    "src": "/images/stellar-originals/half1/14c1fd75-9788-4b2f-9917-0b086fba591f.jpg",
+    "alt": "Stellar Transport fleet and specialist transport equipment",
     "category": "Fleet",
-    "width": 576,
-    "height": 1280
+    "width": 1597,
+    "height": 915,
+    "preview": "/images/stellar-previews/half1/14c1fd75-9788-4b2f-9917-0b086fba591f.jpg"
   },
   {
-    "src": "/images/gallery/delivering-safety-campaign.webp",
-    "thumb": "/images/gallery/thumbs/delivering-safety-campaign.webp",
-    "alt": "Delivering Safety, Driving Reliability campaign artwork",
-    "category": "Campaigns",
-    "width": 1280,
-    "height": 853
-  },
-  {
-    "src": "/images/gallery/mixed-fleet-lineup.webp",
-    "thumb": "/images/gallery/thumbs/mixed-fleet-lineup.webp",
-    "alt": "Mixed Stellar Transport fleet lined up at the depot",
+    "src": "/images/stellar-originals/half2/423b13a9-b64d-4908-9c83-1381e680f088.jpg",
+    "alt": "Stellar Transport fleet and specialist transport equipment",
     "category": "Fleet",
-    "width": 1536,
-    "height": 1153
+    "width": 1600,
+    "height": 1186,
+    "preview": "/images/stellar-previews/half2/423b13a9-b64d-4908-9c83-1381e680f088.jpg"
   },
   {
-    "src": "/images/gallery/actros-closeup.webp",
-    "thumb": "/images/gallery/thumbs/actros-closeup.webp",
-    "alt": "Close view of a Stellar Transport Mercedes-Benz Actros",
-    "category": "Fleet",
-    "width": 960,
-    "height": 1280
-  },
-  {
-    "src": "/images/gallery/partner-performance-campaign.webp",
-    "thumb": "/images/gallery/thumbs/partner-performance-campaign.webp",
-    "alt": "Stellar Transport partner-with-performance campaign",
-    "category": "Campaigns",
-    "width": 1280,
-    "height": 853
-  },
-  {
-    "src": "/images/gallery/iveco-on-road.webp",
-    "thumb": "/images/gallery/thumbs/iveco-on-road.webp",
-    "alt": "Stellar Transport Iveco truck photographed on route",
-    "category": "Fleet",
-    "width": 750,
-    "height": 998
-  },
-  {
-    "src": "/images/gallery/corporate-profile-campaign.webp",
-    "thumb": "/images/gallery/thumbs/corporate-profile-campaign.webp",
-    "alt": "Stellar Transport corporate services campaign",
-    "category": "Campaigns",
-    "width": 853,
-    "height": 1280
-  },
-  {
-    "src": "/images/gallery/iveco-sway-launch.webp",
-    "thumb": "/images/gallery/thumbs/iveco-sway-launch.webp",
-    "alt": "Iveco S-Way vehicle launch event",
-    "category": "Technology",
-    "width": 1536,
-    "height": 1025
-  },
-  {
-    "src": "/images/gallery/fleet-chassis-aerial.webp",
-    "thumb": "/images/gallery/thumbs/fleet-chassis-aerial.webp",
-    "alt": "Aerial view of Stellar Transport truck chassis",
+    "src": "/images/stellar-originals/half2/6a079dd1-224e-4ae4-b98f-27f681d65697.jpg",
+    "alt": "Stellar Transport fleet and specialist transport equipment",
     "category": "Fleet",
     "width": 583,
-    "height": 1200
+    "height": 1200,
+    "preview": "/images/stellar-previews/half2/6a079dd1-224e-4ae4-b98f-27f681d65697.jpg"
   },
   {
-    "src": "/images/gallery/customer-site-delivery.webp",
-    "thumb": "/images/gallery/thumbs/customer-site-delivery.webp",
-    "alt": "Stellar Transport tanker at a customer delivery site",
-    "category": "Operations",
-    "width": 780,
-    "height": 1040
+    "src": "/images/stellar-originals/half2/6d408667-dec1-4083-85d1-c6e0562b77dd.jpg",
+    "alt": "Stellar Transport fleet and specialist transport equipment",
+    "category": "Fleet",
+    "width": 1500,
+    "height": 904,
+    "preview": "/images/stellar-previews/half2/6d408667-dec1-4083-85d1-c6e0562b77dd.jpg"
   },
   {
-    "src": "/images/gallery/stellar-team-wide.webp",
-    "thumb": "/images/gallery/thumbs/stellar-team-wide.webp",
-    "alt": "Wide photograph of the Stellar Transport team",
-    "category": "People",
-    "width": 1280,
-    "height": 960
+    "src": "/images/stellar-originals/half2/75f3bac5-57ed-4d60-8afe-7bc69156cfab.jpg",
+    "alt": "Stellar Transport fleet and specialist transport equipment",
+    "category": "Fleet",
+    "width": 1599,
+    "height": 1200,
+    "preview": "/images/stellar-previews/half2/75f3bac5-57ed-4d60-8afe-7bc69156cfab.jpg"
   },
   {
-    "src": "/images/gallery/fleet-side-perspective.webp",
-    "thumb": "/images/gallery/thumbs/fleet-side-perspective.webp",
-    "alt": "Side perspective of the Stellar Transport fleet",
+    "src": "/images/stellar-originals/half1/7cd2ba22-1457-484c-9dca-4c483a6eb7f5.jpg",
+    "alt": "Stellar Transport fleet and specialist transport equipment",
     "category": "Fleet",
     "width": 576,
-    "height": 1280
+    "height": 1280,
+    "preview": "/images/stellar-previews/half1/7cd2ba22-1457-484c-9dca-4c483a6eb7f5.jpg"
   },
   {
-    "src": "/images/gallery/connected-night-logistics.webp",
-    "thumb": "/images/gallery/thumbs/connected-night-logistics.webp",
-    "alt": "Connected night logistics illustration",
-    "category": "Technology",
-    "width": 360,
-    "height": 180
+    "src": "/images/stellar-originals/half1/_DSC4855.jpg",
+    "alt": "Stellar Transport fleet and specialist transport equipment",
+    "category": "Fleet",
+    "width": 5013,
+    "height": 2820,
+    "preview": "/images/stellar-previews/half1/_DSC4855.jpg"
   },
   {
-    "src": "/images/gallery/community-campaign-poster.webp",
-    "thumb": "/images/gallery/thumbs/community-campaign-poster.webp",
-    "alt": "Stellar Transport community support campaign poster",
-    "category": "Campaigns",
-    "width": 853,
-    "height": 1280
+    "src": "/images/stellar-originals/half3/_DSC4858.jpg",
+    "alt": "Stellar Transport fleet and specialist transport equipment",
+    "category": "Fleet",
+    "width": 5568,
+    "height": 3132,
+    "preview": "/images/stellar-previews/half3/_DSC4858.jpg"
+  },
+  {
+    "src": "/images/stellar-originals/half2/_DSC4863.jpg",
+    "alt": "Stellar Transport fleet and specialist transport equipment",
+    "category": "Fleet",
+    "width": 5378,
+    "height": 3025,
+    "preview": "/images/stellar-previews/half2/_DSC4863.jpg"
+  },
+  {
+    "src": "/images/stellar-originals/half2/_DSC4864.jpg",
+    "alt": "Stellar Transport fleet and specialist transport equipment",
+    "category": "Fleet",
+    "width": 5568,
+    "height": 3712,
+    "preview": "/images/stellar-previews/half2/_DSC4864.jpg"
+  },
+  {
+    "src": "/images/stellar-originals/half1/_DSC4866.jpg",
+    "alt": "Stellar Transport fleet and specialist transport equipment",
+    "category": "Fleet",
+    "width": 5568,
+    "height": 3132,
+    "preview": "/images/stellar-previews/half1/_DSC4866.jpg"
+  },
+  {
+    "src": "/images/stellar-originals/half1/_DSC4868.jpg",
+    "alt": "Stellar Transport fleet and specialist transport equipment",
+    "category": "Fleet",
+    "width": 4627,
+    "height": 2603,
+    "preview": "/images/stellar-previews/half1/_DSC4868.jpg"
+  },
+  {
+    "src": "/images/stellar-originals/half3/_DSC4869.jpg",
+    "alt": "Stellar Transport fleet and specialist transport equipment",
+    "category": "Fleet",
+    "width": 4919,
+    "height": 2767,
+    "preview": "/images/stellar-previews/half3/_DSC4869.jpg"
+  },
+  {
+    "src": "/images/stellar-originals/half2/_DSC4870.jpg",
+    "alt": "Stellar Transport fleet and specialist transport equipment",
+    "category": "Fleet",
+    "width": 5568,
+    "height": 3132,
+    "preview": "/images/stellar-previews/half2/_DSC4870.jpg"
+  },
+  {
+    "src": "/images/stellar-originals/half2/_DSC4871.jpg",
+    "alt": "Stellar Transport fleet and specialist transport equipment",
+    "category": "Fleet",
+    "width": 4454,
+    "height": 2505,
+    "preview": "/images/stellar-previews/half2/_DSC4871.jpg"
+  },
+  {
+    "src": "/images/stellar-originals/half1/_DSC4874.jpg",
+    "alt": "Stellar Transport fleet and specialist transport equipment",
+    "category": "Fleet",
+    "width": 5568,
+    "height": 3132,
+    "preview": "/images/stellar-previews/half1/_DSC4874.jpg"
+  },
+  {
+    "src": "/images/stellar-originals/half1/_DSC4876.jpg",
+    "alt": "Stellar Transport fleet and specialist transport equipment",
+    "category": "Fleet",
+    "width": 5165,
+    "height": 2905,
+    "preview": "/images/stellar-previews/half1/_DSC4876.jpg"
+  },
+  {
+    "src": "/images/stellar-originals/half1/_DSC4908.jpg",
+    "alt": "Stellar Transport fleet and specialist transport equipment",
+    "category": "Fleet",
+    "width": 5568,
+    "height": 3132,
+    "preview": "/images/stellar-previews/half1/_DSC4908.jpg"
+  },
+  {
+    "src": "/images/stellar-originals/half3/_DSC4911.jpg",
+    "alt": "Stellar Transport fleet and specialist transport equipment",
+    "category": "Fleet",
+    "width": 5568,
+    "height": 3132,
+    "preview": "/images/stellar-previews/half3/_DSC4911.jpg"
+  },
+  {
+    "src": "/images/stellar-originals/half1/_DSC4941.jpg",
+    "alt": "Stellar Transport fleet and specialist transport equipment",
+    "category": "Fleet",
+    "width": 5568,
+    "height": 3132,
+    "preview": "/images/stellar-previews/half1/_DSC4941.jpg"
+  },
+  {
+    "src": "/images/stellar-originals/half3/_DSC4950.jpg",
+    "alt": "Stellar Transport fleet and specialist transport equipment",
+    "category": "Fleet",
+    "width": 5568,
+    "height": 3712,
+    "preview": "/images/stellar-previews/half3/_DSC4950.jpg"
+  },
+  {
+    "src": "/images/stellar-originals/half2/_DSC4952.jpg",
+    "alt": "Stellar Transport fleet and specialist transport equipment",
+    "category": "Fleet",
+    "width": 5568,
+    "height": 3712,
+    "preview": "/images/stellar-previews/half2/_DSC4952.jpg"
+  },
+  {
+    "src": "/images/stellar-originals/half2/_DSC4955.jpg",
+    "alt": "Stellar Transport fleet and specialist transport equipment",
+    "category": "Fleet",
+    "width": 5381,
+    "height": 3027,
+    "preview": "/images/stellar-previews/half2/_DSC4955.jpg"
+  },
+  {
+    "src": "/images/stellar-originals/half1/_DSC4962.jpg",
+    "alt": "Stellar Transport fleet and specialist transport equipment",
+    "category": "Fleet",
+    "width": 5568,
+    "height": 3132,
+    "preview": "/images/stellar-previews/half1/_DSC4962.jpg"
+  },
+  {
+    "src": "/images/stellar-originals/half1/_DSC4973.jpg",
+    "alt": "Stellar Transport fleet and specialist transport equipment",
+    "category": "Fleet",
+    "width": 5568,
+    "height": 3712,
+    "preview": "/images/stellar-previews/half1/_DSC4973.jpg"
+  },
+  {
+    "src": "/images/stellar-originals/half2/_DSC4989.jpg",
+    "alt": "Stellar Transport fleet and specialist transport equipment",
+    "category": "Fleet",
+    "width": 5568,
+    "height": 3712,
+    "preview": "/images/stellar-previews/half2/_DSC4989.jpg"
+  },
+  {
+    "src": "/images/stellar-originals/half1/_DSC4994.jpg",
+    "alt": "Stellar Transport fleet and specialist transport equipment",
+    "category": "Fleet",
+    "width": 5568,
+    "height": 3712,
+    "preview": "/images/stellar-previews/half1/_DSC4994.jpg"
+  },
+  {
+    "src": "/images/stellar-originals/half1/_DSC4999.jpg",
+    "alt": "Stellar Transport fleet and specialist transport equipment",
+    "category": "Fleet",
+    "width": 5568,
+    "height": 3132,
+    "preview": "/images/stellar-previews/half1/_DSC4999.jpg"
+  },
+  {
+    "src": "/images/stellar-originals/half3/_DSC5006.jpg",
+    "alt": "Stellar Transport fleet and specialist transport equipment",
+    "category": "Fleet",
+    "width": 5568,
+    "height": 3132,
+    "preview": "/images/stellar-previews/half3/_DSC5006.jpg"
+  },
+  {
+    "src": "/images/stellar-originals/half2/_DSC5012.jpg",
+    "alt": "Stellar Transport fleet and specialist transport equipment",
+    "category": "Fleet",
+    "width": 5568,
+    "height": 3132,
+    "preview": "/images/stellar-previews/half2/_DSC5012.jpg"
+  },
+  {
+    "src": "/images/stellar-originals/half2/_DSC5015.jpg",
+    "alt": "Stellar Transport fleet and specialist transport equipment",
+    "category": "Fleet",
+    "width": 5568,
+    "height": 3132,
+    "preview": "/images/stellar-previews/half2/_DSC5015.jpg"
+  },
+  {
+    "src": "/images/stellar-originals/half1/_DSC5022.jpg",
+    "alt": "Stellar Transport fleet and specialist transport equipment",
+    "category": "Fleet",
+    "width": 5568,
+    "height": 3132,
+    "preview": "/images/stellar-previews/half1/_DSC5022.jpg"
+  },
+  {
+    "src": "/images/stellar-originals/half2/_DSC5057.jpg",
+    "alt": "Stellar Transport fleet and specialist transport equipment",
+    "category": "Fleet",
+    "width": 5568,
+    "height": 3712,
+    "preview": "/images/stellar-previews/half2/_DSC5057.jpg"
+  },
+  {
+    "src": "/images/stellar-originals/half3/af0a88fd-8516-4cc6-b329-0937a7a3656a.jpg",
+    "alt": "Stellar Transport fleet and specialist transport equipment",
+    "category": "Fleet",
+    "width": 960,
+    "height": 1280,
+    "preview": "/images/stellar-previews/half3/af0a88fd-8516-4cc6-b329-0937a7a3656a.jpg"
+  },
+  {
+    "src": "/images/stellar-originals/half2/c2ef8831-5794-4797-961d-0f70cfea5008.jpg",
+    "alt": "Stellar Transport fleet and specialist transport equipment",
+    "category": "Fleet",
+    "width": 576,
+    "height": 1280,
+    "preview": "/images/stellar-previews/half2/c2ef8831-5794-4797-961d-0f70cfea5008.jpg"
+  },
+  {
+    "src": "/images/stellar-originals/half2/db5aab18-5a07-43fe-8d22-d99cc50573ba.jpg",
+    "alt": "Stellar Transport fleet and specialist transport equipment",
+    "category": "Fleet",
+    "width": 1234,
+    "height": 819,
+    "preview": "/images/stellar-previews/half2/db5aab18-5a07-43fe-8d22-d99cc50573ba.jpg"
+  },
+  {
+    "src": "/images/stellar-originals/half1/e2cc5074-60de-4451-942a-040c502ff6fd.jpg",
+    "alt": "Stellar Transport fleet and specialist transport equipment",
+    "category": "Fleet",
+    "width": 1280,
+    "height": 368,
+    "preview": "/images/stellar-previews/half1/e2cc5074-60de-4451-942a-040c502ff6fd.jpg"
+  },
+  {
+    "src": "/images/stellar-originals/half1/f724216f-8069-4300-a91c-284281822a64.jpg",
+    "alt": "Stellar Transport fleet and specialist transport equipment",
+    "category": "Fleet",
+    "width": 960,
+    "height": 1280,
+    "preview": "/images/stellar-previews/half1/f724216f-8069-4300-a91c-284281822a64.jpg"
+  },
+  {
+    "src": "/images/stellar-originals/half3/_DSC4878.jpg",
+    "alt": "Stellar Transport depot and workshop facilities",
+    "category": "Facilities",
+    "width": 5568,
+    "height": 3132,
+    "preview": "/images/stellar-previews/half3/_DSC4878.jpg"
+  },
+  {
+    "src": "/images/stellar-originals/half2/_DSC4928.jpg",
+    "alt": "Stellar Transport depot and workshop facilities",
+    "category": "Facilities",
+    "width": 5568,
+    "height": 3132,
+    "preview": "/images/stellar-previews/half2/_DSC4928.jpg"
+  },
+  {
+    "src": "/images/stellar-originals/half1/ae16ed04-5d04-40af-834a-344bac528f8b.jpg",
+    "alt": "Stellar Transport depot and workshop facilities",
+    "category": "Facilities",
+    "width": 720,
+    "height": 350,
+    "preview": "/images/stellar-previews/half1/ae16ed04-5d04-40af-834a-344bac528f8b.jpg"
+  },
+  {
+    "src": "/images/stellar-originals/half3/4ae766b8-26e6-499f-8637-8ae72ccd32dd.jpg",
+    "alt": "Stellar Transport operating environment",
+    "category": "Operations",
+    "width": 780,
+    "height": 1040,
+    "preview": "/images/stellar-previews/half3/4ae766b8-26e6-499f-8637-8ae72ccd32dd.jpg"
+  },
+  {
+    "src": "/images/stellar-originals/half2/_DSC4883.jpg",
+    "alt": "Stellar Transport operating environment",
+    "category": "Operations",
+    "width": 5242,
+    "height": 2949,
+    "preview": "/images/stellar-previews/half2/_DSC4883.jpg"
+  },
+  {
+    "src": "/images/stellar-originals/half1/0b6400a9-1f17-49d4-868c-1012e4a5daa7.jpg",
+    "alt": "Stellar Transport team at the depot",
+    "category": "People",
+    "width": 1280,
+    "height": 960,
+    "preview": "/images/stellar-previews/half1/0b6400a9-1f17-49d4-868c-1012e4a5daa7.jpg"
   }
 ]

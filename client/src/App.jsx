@@ -7,6 +7,10 @@ const CONTACT = {
   email: 'sangi@stellartrans.co.za'
 };
 
+const VALERIO_CONTACT = {
+  email: 'valerio@stellartrans.co.za'
+};
+
 const GENERAL_CONTACT = {
   phoneDisplay: '+27 11 452 9958',
   phoneLink: '+27114529958',
@@ -90,15 +94,15 @@ const operatingControls = [
 ];
 
 const highlights = [
-  gallery.find(item => item.src.includes('tanker-hero')),
-  gallery.find(item => item.src.includes('stellar-team')),
-  gallery.find(item => item.src.includes('fleet-panorama')),
-  gallery.find(item => item.src.includes('customer-site-delivery')),
-  gallery.find(item => item.src.includes('bulk-trailer-side')),
-  gallery.find(item => item.src.includes('fleet-aerial'))
+  gallery.find(item => item.src.includes('_DSC5054 1.jpg')),
+  gallery.find(item => item.src.includes('_DSC4979.jpg')),
+  gallery.find(item => item.src.includes('59d343de-0b86-4681-adbc-4f0804f78bbe.jpg')),
+  gallery.find(item => item.src.includes('_DSC4906.jpg')),
+  gallery.find(item => item.src.includes('_DSC4945.jpg')),
+  gallery.find(item => item.src.includes('_DSC4983.jpg'))
 ].filter(Boolean);
 
-const categories = ['All', 'Fleet', 'Operations', 'People', 'Technology', 'Campaigns'];
+const categories = ['All', 'Fleet', 'Operations', 'People', 'Facilities'];
 
 function Icon({ name, size = 22 }) {
   const icons = {
@@ -127,19 +131,18 @@ function Icon({ name, size = 22 }) {
 }
 
 function GalleryImage({ image, className = '', eager = false }) {
-  const [source, setSource] = useState(image.src);
+  const preferredSource = image.preview || image.src;
+  const [source, setSource] = useState(preferredSource);
   const [failed, setFailed] = useState(false);
 
   useEffect(() => {
-    setSource(image.src);
+    setSource(preferredSource);
     setFailed(false);
-  }, [image.src]);
+  }, [preferredSource]);
 
   const handleError = () => {
-    if (source !== image.thumb && image.thumb) {
-      setSource(image.thumb);
-      return;
-    }
+    // The untouched original is intentionally reserved for the click-to-open lightbox.
+    // If a preview is missing, show a clear fallback instead of silently loading a huge original.
     setFailed(true);
   };
 
@@ -155,6 +158,7 @@ function GalleryImage({ image, className = '', eager = false }) {
       width={image.width}
       height={image.height}
       loading={eager ? 'eager' : 'lazy'}
+      fetchPriority={eager ? 'high' : 'auto'}
       decoding="async"
       onError={handleError}
     />
@@ -232,7 +236,7 @@ function App() {
   const [headerHidden, setHeaderHidden] = useState(false);
   const [headerPeek, setHeaderPeek] = useState(false);
   const [galleryCategory, setGalleryCategory] = useState('All');
-  const [showAllGallery, setShowAllGallery] = useState(false);
+  const [galleryLimit, setGalleryLimit] = useState(12);
 
   useEffect(() => {
     const onScroll = () => {
@@ -283,8 +287,8 @@ function App() {
 
   const filteredGallery = useMemo(() => {
     const items = galleryCategory === 'All' ? gallery : gallery.filter(item => item.category === galleryCategory);
-    return showAllGallery ? items : items.slice(0, 12);
-  }, [galleryCategory, showAllGallery]);
+    return items.slice(0, galleryLimit);
+  }, [galleryCategory, galleryLimit]);
 
   const navItems = ['About', 'Services', 'Safety', 'Operations', 'Fleet', 'Recruitment', 'Contact'];
 
@@ -306,7 +310,7 @@ function App() {
 
   const changeCategory = category => {
     setGalleryCategory(category);
-    setShowAllGallery(false);
+    setGalleryLimit(12);
   };
 
   return (
@@ -373,7 +377,7 @@ function App() {
         <section className="section about-section" id="about">
           <div className="container about-grid">
             <div className="about-visual reveal-card">
-              <img src="/images/gallery/stellar-team.webp" alt="Stellar Transport team at the depot" />
+              <img src="/images/stellar-previews/half1/_DSC4850.jpg" alt="Stellar House, the main Stellar Transport building" />
               <div className="experience-card"><strong>25+</strong><span>years operating as Stellar Transport</span></div>
               <div className="image-border" />
             </div>
@@ -422,7 +426,7 @@ function App() {
               </div>
             </div>
             <div className="safety-visual">
-              <img src="/images/gallery/actros-closeup.webp" alt="Close view of a Stellar Transport truck" />
+              <img src="/images/stellar-previews/half2/_DSC5054 1.jpg" alt="Stellar Transport specialist tanker and truck" />
               <div className="safety-badge"><Icon name="shield" size={34}/><strong>Safety first</strong><span>From dispatch to controlled off-loading</span></div>
               <div className="safety-stat"><span>SQAS-Africa since</span><strong>2003</strong></div>
             </div>
@@ -445,8 +449,8 @@ function App() {
                 ))}
               </div>
               <div className="operations-media">
-                <img className="operations-media__primary" src="/images/gallery/customer-site-delivery.webp" alt="Stellar Transport delivery at an industrial customer site" />
-                <img className="operations-media__secondary" src="/images/gallery/digital-wireframe-truck.webp" alt="Digital logistics and truck technology illustration" />
+                <img className="operations-media__primary" src="/images/stellar-previews/half2/_DSC4882.jpg" alt="Stellar Transport vehicle undergoing workshop inspection and maintenance" />
+                <img className="operations-media__secondary" src="/images/stellar-previews/half2/_DSC4940.jpg" alt="Stellar Transport depot and workshop facilities" />
                 <div className="operations-media__label"><span>People + process + technology</span><strong>Reliable execution</strong></div>
               </div>
             </div>
@@ -489,7 +493,7 @@ function App() {
 
         <section className="people-section">
           <div className="container people-grid">
-            <div className="people-image"><img src="/images/gallery/stellar-team-wide.webp" alt="Stellar Transport staff and operations team" /></div>
+            <div className="people-image"><img src="/images/stellar-previews/half1/12395f41-dc7a-4db8-b502-dd0d897fd83a.jpg" alt="Stellar Transport staff and operations team" /></div>
             <div className="people-copy">
               <p className="section-kicker">The people behind every delivery</p>
               <h2>Experience, accountability and a shared safety culture.</h2>
@@ -535,23 +539,32 @@ function App() {
         <section className="section full-gallery-section" id="gallery">
           <div className="container">
             <div className="section-heading gallery-heading">
-              <div><p className="section-kicker">Stellar in action</p><h2>Fleet, people, operations and brand.</h2></div>
-              <p>All 30 supplied images are included here and optimised for fast loading on desktop and mobile.</p>
+              <div><p className="section-kicker">Stellar in action</p><h2>Fleet, people, operations and facilities.</h2></div>
+              <p>All 57 newly supplied Stellar photographs are organised into fleet, facilities, operations and people. The gallery uses sharp web previews for clean browsing; the untouched full-resolution original only opens after you click a photograph.</p>
             </div>
             <div className="gallery-filters" role="group" aria-label="Filter gallery">
               {categories.map(category => <button className={galleryCategory === category ? 'active' : ''} key={category} onClick={() => changeCategory(category)}>{category}</button>)}
             </div>
             <div className="gallery-masonry">
               {filteredGallery.map((image, index) => (
-                <button className={`gallery-card gallery-card--${(index % 7) + 1}`} key={image.src} onClick={() => setActiveImage(image)}>
-                  <GalleryImage image={image} eager={index < 12} />
+                <button className="gallery-card" key={image.src} onClick={() => setActiveImage(image)}>
+                  <GalleryImage image={image} eager={index < 3} />
                   <span><small>{image.category}</small>{image.alt}<Icon name="external" size={16}/></span>
                 </button>
               ))}
             </div>
-            {(galleryCategory === 'All' ? gallery.length : gallery.filter(item => item.category === galleryCategory).length) > 12 && (
-              <div className="gallery-more"><button className="button button--outline" onClick={() => setShowAllGallery(!showAllGallery)}>{showAllGallery ? 'Show fewer images' : 'View the complete gallery'} <Icon name="arrow" size={18}/></button></div>
-            )}
+            {(() => {
+              const total = galleryCategory === 'All' ? gallery.length : gallery.filter(item => item.category === galleryCategory).length;
+              if (total <= 12) return null;
+              const allVisible = galleryLimit >= total;
+              return (
+                <div className="gallery-more">
+                  <button className="button button--outline" onClick={() => setGalleryLimit(allVisible ? 12 : Math.min(galleryLimit + 12, total))}>
+                    {allVisible ? 'Show fewer images' : `Load more photos (${Math.min(galleryLimit, total)} of ${total})`} <Icon name="arrow" size={18}/>
+                  </button>
+                </div>
+              );
+            })()}
           </div>
         </section>
 
@@ -576,7 +589,7 @@ function App() {
           <div className="footer-brand"><img src="/images/stellar-logo-white.png" alt="Stellar Transport"/><p>Specialist transportation of hazardous and non-hazardous products across Southern Africa.</p></div>
           <div><h4>Company</h4><button onClick={() => navigate('About')}>About</button><button onClick={() => navigate('Safety')}>Safety &amp; quality</button><button onClick={() => navigate('Fleet')}>Fleet</button><button onClick={() => navigate('Recruitment')}>Recruitment</button><button onClick={() => navigate('Gallery')}>Gallery</button><a href="/privacy.html" target="_blank" rel="noreferrer">Privacy notice</a></div>
           <div><h4>Locations</h4><span className="footer-location">Edenvale, Gauteng</span><span className="footer-location">Sasolburg, Free State</span><span className="footer-location">Lobatse, Botswana</span></div>
-          <div><h4>Contact</h4><a href={`tel:${GENERAL_CONTACT.phoneLink}`}>Office: {GENERAL_CONTACT.phoneDisplay}</a><a href={`mailto:${CONTACT.email}`}>Quotes: {CONTACT.email}</a><a href={`mailto:${RECRUITMENT.email}`}>Recruitment: {RECRUITMENT.email}</a><button onClick={() => openQuote()}>Request a quote</button></div>
+          <div><h4>Contact</h4><a href={`tel:${GENERAL_CONTACT.phoneLink}`}>Office: {GENERAL_CONTACT.phoneDisplay}</a><a href={`mailto:${CONTACT.email}`}>Sangi: {CONTACT.email}</a><a href={`mailto:${VALERIO_CONTACT.email}`}>Valerio: {VALERIO_CONTACT.email}</a><a href={`mailto:${RECRUITMENT.email}`}>Recruitment: {RECRUITMENT.email}</a><button onClick={() => openQuote()}>Request a quote</button></div>
         </div>
         <div className="container footer-bottom"><span>© {new Date().getFullYear()} Vasa Financing Corporation (Pty) Ltd trading as Stellar Transport.</span><span>React + Express website prototype prepared for management review.</span></div>
       </footer>
@@ -602,7 +615,7 @@ function QuoteModal({ onClose, contact, selectedService = '' }) {
   const [securityConfig, setSecurityConfig] = useState({ loading: true, enabled: false, required: false, siteKey: '', testMode: false });
   const [turnstileError, setTurnstileError] = useState('');
   const [turnstileResetKey, setTurnstileResetKey] = useState(0);
-  const [status, setStatus] = useState({ state: 'idle', message: '', reference: '', callUrl: '', emailUrl: '', pdfUrl: '', pdfGenerated: false, emailSent: false, pdfEmailAttached: false, smsSent: false, pdfSmsLinkSent: false, pdfSmsMediaSent: false, smsMode: '', smsRecipientCount: 0, smsDeliveredCount: 0, emailConfigured: false, emailVerified: false, smsConfigured: false });
+  const [status, setStatus] = useState({ state: 'idle', message: '', reference: '', callUrl: '', emailUrl: '', pdfUrl: '', pdfGenerated: false, emailSent: false, pdfEmailAttached: false, smsSent: false, pdfSmsLinkSent: false, pdfSmsMediaSent: false, smsMode: '', smsRecipientCount: 0, smsDeliveredCount: 0, emailRecipientCount: 0, emailDeliveredCount: 0, emailConfigured: false, emailVerified: false, smsConfigured: false });
 
   useEffect(() => {
     let cancelled = false;
@@ -664,7 +677,7 @@ function QuoteModal({ onClose, contact, selectedService = '' }) {
         if (data.code === 'TURNSTILE_FAILED') resetTurnstile();
         throw new Error(data.message || 'Unable to send the request.');
       }
-      setStatus({ state: 'success', message: data.message, reference: data.reference, callUrl: data.callUrl, emailUrl: data.emailUrl, pdfUrl: data.pdfUrl || '', pdfGenerated: Boolean(data.pdfGenerated), emailSent: Boolean(data.emailSent), pdfEmailAttached: Boolean(data.pdfEmailAttached), smsSent: Boolean(data.smsSent), pdfSmsLinkSent: Boolean(data.pdfSmsLinkSent), pdfSmsMediaSent: Boolean(data.pdfSmsMediaSent), smsMode: data.smsMode || '', smsRecipientCount: Number(data.smsRecipientCount || 0), smsDeliveredCount: Number(data.smsDeliveredCount || 0), emailConfigured: Boolean(data.emailConfigured), emailVerified: Boolean(data.emailVerified), smsConfigured: Boolean(data.smsConfigured) });
+      setStatus({ state: 'success', message: data.message, reference: data.reference, callUrl: data.callUrl, emailUrl: data.emailUrl, pdfUrl: data.pdfUrl || '', pdfGenerated: Boolean(data.pdfGenerated), emailSent: Boolean(data.emailSent), pdfEmailAttached: Boolean(data.pdfEmailAttached), smsSent: Boolean(data.smsSent), pdfSmsLinkSent: Boolean(data.pdfSmsLinkSent), pdfSmsMediaSent: Boolean(data.pdfSmsMediaSent), smsMode: data.smsMode || '', smsRecipientCount: Number(data.smsRecipientCount || 0), smsDeliveredCount: Number(data.smsDeliveredCount || 0), emailRecipientCount: Number(data.emailRecipientCount || 0), emailDeliveredCount: Number(data.emailDeliveredCount || 0), emailConfigured: Boolean(data.emailConfigured), emailVerified: Boolean(data.emailVerified), smsConfigured: Boolean(data.smsConfigured) });
     } catch (error) {
       const body = encodeURIComponent(`Hello, I would like a Stellar Transport quotation.\n\nName: ${form.name}\nCompany: ${form.company}\nPhone: ${form.phone}\nCargo: ${form.cargo}\nQuantity: ${form.quantity}\nFrom: ${form.pickup}\nTo: ${form.destination}\nDetails: ${form.details}`);
       setStatus({
@@ -689,7 +702,7 @@ function QuoteModal({ onClose, contact, selectedService = '' }) {
             <div className="reference">Quote reference <strong>{status.reference}</strong></div>
             <div className="notification-status">
               <span className={status.pdfGenerated ? 'sent' : 'pending'}>PDF: {status.pdfGenerated ? 'generated successfully' : 'not generated'}</span>
-              <span className={status.emailSent && status.pdfEmailAttached ? 'sent' : 'pending'}>Email: {status.emailSent && status.pdfEmailAttached ? 'sent with PDF attached' : status.emailConfigured ? 'delivery failed - check Gmail setup' : 'not configured'}</span>
+              <span className={status.emailSent && status.pdfEmailAttached ? 'sent' : 'pending'}>Email: {status.emailSent && status.pdfEmailAttached ? `sent with PDF attached${status.emailRecipientCount ? ` (${status.emailDeliveredCount}/${status.emailRecipientCount})` : ''}` : status.emailConfigured ? 'delivery failed - check Gmail setup' : 'not configured'}</span>
               <span className={status.smsSent ? 'sent' : 'pending'}>SMS: {status.smsSent ? `${status.pdfSmsMediaSent ? 'PDF sent as media' : status.pdfSmsLinkSent ? 'secure PDF link sent' : 'alert sent'}${status.smsRecipientCount ? ` (${status.smsDeliveredCount}/${status.smsRecipientCount})` : ''}` : status.smsConfigured ? 'delivery failed - check Twilio setup' : 'not configured'}</span>
             </div>
             <div className="success-actions">
