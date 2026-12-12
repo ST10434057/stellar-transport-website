@@ -4,6 +4,7 @@ server/node_modules/
 client/dist/
 server/.env
 server/data/quotes.jsonl
+server/data/quote-pdfs/
 *.log
 .DS_Store
 .vscode/
