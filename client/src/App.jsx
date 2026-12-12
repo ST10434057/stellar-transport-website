@@ -121,19 +121,81 @@ function Icon({ name, size = 22 }) {
   return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{icons[name]}</svg>;
 }
 
+
+function GalleryImage({ image, className = '', eager = false }) {
+  const [source, setSource] = useState(image.src);
+  const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    setSource(image.src);
+    setFailed(false);
+  }, [image.src]);
+
+  const handleError = () => {
+    if (source !== image.thumb && image.thumb) {
+      setSource(image.thumb);
+      return;
+    }
+    setFailed(true);
+  };
+
+  if (failed) {
+    return <span className={`gallery-image-fallback ${className}`} role="img" aria-label={image.alt}>Image unavailable</span>;
+  }
+
+  return (
+    <img
+      className={className}
+      src={source}
+      alt={image.alt}
+      width={image.width}
+      height={image.height}
+      loading={eager ? 'eager' : 'lazy'}
+      decoding="async"
+      onError={handleError}
+    />
+  );
+}
+
 function App() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [quoteOpen, setQuoteOpen] = useState(false);
   const [activeImage, setActiveImage] = useState(null);
   const [scrolled, setScrolled] = useState(false);
+  const [headerHidden, setHeaderHidden] = useState(false);
+  const [headerPeek, setHeaderPeek] = useState(false);
   const [galleryCategory, setGalleryCategory] = useState('All');
   const [showAllGallery, setShowAllGallery] = useState(false);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 24);
+    const onScroll = () => {
+      const awayFromTop = window.scrollY > 24;
+      setScrolled(awayFromTop);
+      if (window.scrollY <= 28) {
+        setHeaderHidden(false);
+        setHeaderPeek(false);
+      } else if (window.scrollY > 120 && !menuOpen) {
+        setHeaderHidden(true);
+      }
+    };
+
+    const onMouseMove = event => {
+      if (window.scrollY <= 28) return;
+      if (event.clientY <= 26) {
+        setHeaderPeek(true);
+      } else if (event.clientY > 150 && !menuOpen) {
+        setHeaderPeek(false);
+      }
+    };
+
+    onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
-  }, []);
+    window.addEventListener('mousemove', onMouseMove, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('mousemove', onMouseMove);
+    };
+  }, [menuOpen]);
 
   useEffect(() => {
     document.body.style.overflow = quoteOpen || activeImage ? 'hidden' : '';
@@ -174,27 +236,33 @@ function App() {
 
   return (
     <div className="site-shell">
-      <div className="topbar">
-        <div className="container topbar__inner">
-          <span>Trading since 2000</span>
-          <span className="topbar__divider" />
-          <span>Hazardous &amp; non-hazardous transport</span>
-          <a href={`tel:${CONTACT.phoneLink}`}><Icon name="phone" size={14}/> Quote line: {CONTACT.phoneDisplay}</a>
+      <div
+        className={`site-header ${headerHidden && !headerPeek && !menuOpen && !quoteOpen ? 'site-header--hidden' : ''}`}
+        onMouseEnter={() => setHeaderPeek(true)}
+        onMouseLeave={() => { if (window.scrollY > 120 && !menuOpen) setHeaderPeek(false); }}
+      >
+        <div className="topbar">
+          <div className="container topbar__inner">
+            <span>Trading since 2000</span>
+            <span className="topbar__divider" />
+            <span>Hazardous &amp; non-hazardous transport</span>
+            <a href={`tel:${CONTACT.phoneLink}`}><Icon name="phone" size={14}/> Quote line: {CONTACT.phoneDisplay}</a>
+          </div>
         </div>
-      </div>
 
-      <header className={`navbar ${scrolled ? 'navbar--scrolled' : ''}`}>
-        <a className="brand" href="#top" aria-label="Stellar Transport home">
-          <img src="/images/stellar-logo-white.png" alt="Stellar Transport" />
-        </a>
-        <nav className={`nav-links ${menuOpen ? 'nav-links--open' : ''}`} aria-label="Main navigation">
-          {navItems.map(item => <button key={item} onClick={() => navigate(item)}>{item}</button>)}
-          <button className="nav-quote" onClick={() => { setQuoteOpen(true); setMenuOpen(false); }}>Request a quote <Icon name="arrow" size={18}/></button>
-        </nav>
-        <button className="menu-button" onClick={() => setMenuOpen(!menuOpen)} aria-label="Toggle navigation menu" aria-expanded={menuOpen}>
-          <Icon name={menuOpen ? 'close' : 'menu'} />
-        </button>
-      </header>
+        <header className={`navbar ${scrolled ? 'navbar--scrolled' : ''}`}>
+          <a className="brand" href="#top" aria-label="Stellar Transport home">
+            <img src="/images/stellar-logo-white.png" alt="Stellar Transport" />
+          </a>
+          <nav className={`nav-links ${menuOpen ? 'nav-links--open' : ''}`} aria-label="Main navigation">
+            {navItems.map(item => <button key={item} onClick={() => navigate(item)}>{item}</button>)}
+            <button className="nav-quote" onClick={() => { setQuoteOpen(true); setMenuOpen(false); }}>Request a quote <Icon name="arrow" size={18}/></button>
+          </nav>
+          <button className="menu-button" onClick={() => setMenuOpen(!menuOpen)} aria-label="Toggle navigation menu" aria-expanded={menuOpen}>
+            <Icon name={menuOpen ? 'close' : 'menu'} />
+          </button>
+        </header>
+      </div>
 
       <main>
         <section className="hero" id="top">
@@ -336,7 +404,7 @@ function App() {
             <div className="featured-gallery">
               {highlights.map((image, index) => (
                 <button className={`featured-gallery__item featured-gallery__item--${index + 1}`} key={image.src} onClick={() => setActiveImage(image)}>
-                  <img src={image.thumb} alt={image.alt} loading={index > 1 ? 'lazy' : 'eager'}/>
+                  <GalleryImage image={image} eager={index < 6} />
                   <span><small>{image.category}</small>{image.alt}<Icon name="external" size={16}/></span>
                 </button>
               ))}
@@ -380,7 +448,7 @@ function App() {
             <div className="gallery-masonry">
               {filteredGallery.map((image, index) => (
                 <button className={`gallery-card gallery-card--${(index % 7) + 1}`} key={image.src} onClick={() => setActiveImage(image)}>
-                  <img src={image.thumb} alt={image.alt} loading="lazy"/>
+                  <GalleryImage image={image} eager={index < 12} />
                   <span><small>{image.category}</small>{image.alt}<Icon name="external" size={16}/></span>
                 </button>
               ))}
@@ -435,7 +503,7 @@ function QuoteModal({ onClose, contact }) {
     name: '', company: '', email: '', phone: '', cargo: '', quantity: '', hazardous: '', pickup: '', destination: '', collectionDate: '', deliveryDate: '', service: '', frequency: '', details: '', consent: false, website: ''
   };
   const [form, setForm] = useState(initial);
-  const [status, setStatus] = useState({ state: 'idle', message: '', reference: '', whatsappUrl: '', emailUrl: '' });
+  const [status, setStatus] = useState({ state: 'idle', message: '', reference: '', whatsappUrl: '', emailUrl: '', emailSent: false, smsSent: false, emailConfigured: false, smsConfigured: false });
 
   const update = event => {
     const { name, value, type, checked } = event.target;
@@ -453,7 +521,7 @@ function QuoteModal({ onClose, contact }) {
       });
       const data = await response.json();
       if (!response.ok) throw new Error(data.message || 'Unable to send the request.');
-      setStatus({ state: 'success', message: data.message, reference: data.reference, whatsappUrl: data.whatsappUrl, emailUrl: data.emailUrl });
+      setStatus({ state: 'success', message: data.message, reference: data.reference, whatsappUrl: data.whatsappUrl, emailUrl: data.emailUrl, emailSent: Boolean(data.emailSent), smsSent: Boolean(data.smsSent), emailConfigured: Boolean(data.emailConfigured), smsConfigured: Boolean(data.smsConfigured) });
     } catch (error) {
       const body = encodeURIComponent(`Hello, I would like a Stellar Transport quotation.\n\nName: ${form.name}\nCompany: ${form.company}\nPhone: ${form.phone}\nCargo: ${form.cargo}\nQuantity: ${form.quantity}\nFrom: ${form.pickup}\nTo: ${form.destination}\nDetails: ${form.details}`);
       setStatus({
@@ -476,6 +544,7 @@ function QuoteModal({ onClose, contact }) {
             <h2>Thank you, {form.name.split(' ')[0]}.</h2>
             <p>{status.message}</p>
             <div className="reference">Quote reference <strong>{status.reference}</strong></div>
+            <div className="notification-status"><span className={status.emailSent ? 'sent' : 'pending'}>Email: {status.emailSent ? 'sent automatically' : status.emailConfigured ? 'delivery failed — check setup' : 'not configured'}</span><span className={status.smsSent ? 'sent' : 'pending'}>SMS: {status.smsSent ? 'sent automatically' : status.smsConfigured ? 'delivery failed — check setup' : 'not configured'}</span></div>
             <div className="success-actions"><a className="button button--primary" href={status.whatsappUrl} target="_blank" rel="noreferrer">Send on WhatsApp</a><a className="button button--outline" href={status.emailUrl}>Open in email</a></div>
             <button className="text-link" onClick={onClose}>Close</button>
           </div>
@@ -502,7 +571,7 @@ function QuoteModal({ onClose, contact }) {
                 <label className="form-wide consent-field"><input type="checkbox" name="consent" checked={form.consent} onChange={update} required/><span>I agree that Stellar Transport may use these details to respond to this quotation enquiry. *</span></label>
               </div>
               {status.state === 'error' && <div className="form-error"><p>{status.message}</p><a href={status.whatsappUrl} target="_blank" rel="noreferrer">WhatsApp</a><a href={status.emailUrl}>Email</a></div>}
-              <div className="form-footer"><p>The form is routed to {contact.email} and {contact.phoneDisplay} for this prototype.</p><button className="button button--primary" disabled={status.state === 'loading'}>{status.state === 'loading' ? 'Sending…' : 'Submit quote request'} <Icon name="arrow" size={18}/></button></div>
+              <div className="form-footer"><p>After notification credentials are configured, the full request is emailed automatically to {contact.email}; an optional SMS alert can also be sent to {contact.phoneDisplay}.</p><button className="button button--primary" disabled={status.state === 'loading'}>{status.state === 'loading' ? 'Sending…' : 'Submit quote request'} <Icon name="arrow" size={18}/></button></div>
             </form>
           </>
         )}

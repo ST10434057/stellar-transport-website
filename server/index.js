@@ -18,6 +18,21 @@ const QUOTE_EMAIL = process.env.QUOTE_EMAIL || 'matteo.africangogo@gmail.com';
 const QUOTE_PHONE = process.env.QUOTE_PHONE || '+27829757411';
 const DATA_FILE = path.join(__dirname, 'data', 'quotes.jsonl');
 const isProduction = process.env.NODE_ENV === 'production';
+function configuredValue(value) {
+  const normalized = String(value || '').trim();
+  return Boolean(normalized) && !/^(PASTE_|YOUR_|CHANGE_|REPLACE_)/i.test(normalized);
+}
+
+const emailConfigured = Boolean(
+  configuredValue(process.env.SMTP_HOST) &&
+  configuredValue(process.env.SMTP_USER) &&
+  configuredValue(process.env.SMTP_PASS)
+);
+const smsConfigured = Boolean(
+  configuredValue(process.env.TWILIO_ACCOUNT_SID) &&
+  configuredValue(process.env.TWILIO_AUTH_TOKEN) &&
+  (configuredValue(process.env.TWILIO_FROM_NUMBER) || configuredValue(process.env.TWILIO_MESSAGING_SERVICE_SID))
+);
 
 if (process.env.TRUST_PROXY === 'true') app.set('trust proxy', 1);
 app.disable('x-powered-by');
@@ -34,7 +49,8 @@ app.use(helmet({
 app.use(hpp());
 app.use(cors({
   origin(origin, callback) {
-    if (!origin || allowedOrigins.includes(origin)) return callback(null, true);
+    const quickTunnelOrigin = !isProduction && /^https:\/\/[a-z0-9-]+\.trycloudflare\.com$/i.test(origin || '');
+    if (!origin || allowedOrigins.includes(origin) || quickTunnelOrigin) return callback(null, true);
     return callback(new Error('Origin is not allowed.'));
   },
   methods: ['GET', 'POST'],
@@ -126,7 +142,7 @@ async function sendQuoteEmail(quote) {
     host: SMTP_HOST,
     port: Number(SMTP_PORT) || 465,
     secure: String(SMTP_SECURE).toLowerCase() !== 'false',
-    auth: { user: SMTP_USER, pass: SMTP_PASS },
+    auth: { user: SMTP_USER, pass: String(SMTP_PASS).replace(/\s/g, '') },
     pool: true,
     maxConnections: 2,
     maxMessages: 50
@@ -143,8 +159,67 @@ async function sendQuoteEmail(quote) {
   return { sent: true };
 }
 
+
+function quoteSms(quote) {
+  return [
+    `New Stellar quote ${quote.reference}`,
+    `${quote.name}${quote.company ? ` (${quote.company})` : ''}`,
+    `Tel: ${quote.phone}`,
+    `Cargo: ${quote.cargo}${quote.quantity ? `, ${quote.quantity}` : ''}`,
+    `Route: ${quote.pickup} -> ${quote.destination}`,
+    `Hazardous: ${quote.hazardous}`,
+    `Email: ${quote.email}`
+  ].join('\n').slice(0, 1200);
+}
+
+async function sendQuoteSms(quote) {
+  const {
+    TWILIO_ACCOUNT_SID,
+    TWILIO_AUTH_TOKEN,
+    TWILIO_FROM_NUMBER,
+    TWILIO_MESSAGING_SERVICE_SID,
+    SMS_TO_NUMBER
+  } = process.env;
+
+  if (!TWILIO_ACCOUNT_SID || !TWILIO_AUTH_TOKEN || (!TWILIO_FROM_NUMBER && !TWILIO_MESSAGING_SERVICE_SID)) {
+    return { sent: false, reason: 'Twilio SMS is not configured' };
+  }
+
+  const parameters = new URLSearchParams({
+    To: SMS_TO_NUMBER || QUOTE_PHONE,
+    Body: quoteSms(quote)
+  });
+
+  if (TWILIO_MESSAGING_SERVICE_SID) {
+    parameters.set('MessagingServiceSid', TWILIO_MESSAGING_SERVICE_SID);
+  } else {
+    parameters.set('From', TWILIO_FROM_NUMBER);
+  }
+
+  const credentials = Buffer.from(`${TWILIO_ACCOUNT_SID}:${TWILIO_AUTH_TOKEN}`).toString('base64');
+  const response = await fetch(`https://api.twilio.com/2010-04-01/Accounts/${encodeURIComponent(TWILIO_ACCOUNT_SID)}/Messages.json`, {
+    method: 'POST',
+    headers: {
+      Authorization: `Basic ${credentials}`,
+      'Content-Type': 'application/x-www-form-urlencoded'
+    },
+    body: parameters
+  });
+
+  const result = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    throw new Error(result.message || `Twilio returned HTTP ${response.status}`);
+  }
+  return { sent: true, sid: result.sid };
+}
+
 app.get('/api/health', (_req, res) => {
-  res.json({ ok: true, service: 'Stellar Transport quote API', time: new Date().toISOString() });
+  res.json({
+    ok: true,
+    service: 'Stellar Transport quote API',
+    time: new Date().toISOString(),
+    notifications: { emailConfigured, smsConfigured }
+  });
 });
 
 app.post('/api/quotes', quoteLimiter, async (req, res) => {
@@ -193,22 +268,44 @@ app.post('/api/quotes', quoteLimiter, async (req, res) => {
 
     await saveQuote(quote);
 
-    let emailResult = { sent: false };
-    try {
-      emailResult = await sendQuoteEmail(quote);
-    } catch (error) {
-      console.error('Quote email failed:', error.message);
-    }
+    const [emailOutcome, smsOutcome] = await Promise.allSettled([
+      sendQuoteEmail(quote),
+      sendQuoteSms(quote)
+    ]);
+
+    const emailResult = emailOutcome.status === 'fulfilled'
+      ? emailOutcome.value
+      : { sent: false, reason: emailOutcome.reason?.message || 'Email failed' };
+    const smsResult = smsOutcome.status === 'fulfilled'
+      ? smsOutcome.value
+      : { sent: false, reason: smsOutcome.reason?.message || 'SMS failed' };
+
+    if (emailOutcome.status === 'rejected') console.error('Quote email failed:', emailResult.reason);
+    if (smsOutcome.status === 'rejected') console.error('Quote SMS failed:', smsResult.reason);
 
     const text = encodeURIComponent(`Hello Stellar Transport, I submitted quote request ${quote.reference}.\n\n${quoteText(quote)}`);
     const subject = encodeURIComponent(`Stellar Transport quote request — ${quote.reference}`);
 
+    let message = 'Your request has been securely recorded.';
+    if (emailResult.sent && smsResult.sent) {
+      message = 'Your request has been recorded, and the Stellar team received both an automatic email and SMS alert.';
+    } else if (emailResult.sent) {
+      message = 'Your request has been recorded, and the full quotation details were emailed automatically to the Stellar team.';
+    } else if (smsResult.sent) {
+      message = 'Your request has been recorded, and an SMS alert was sent automatically to the Stellar team.';
+    } else if (emailConfigured || smsConfigured) {
+      message = 'Your request has been securely recorded, but one or more automatic notifications could not be delivered. The Stellar team should check the server notification settings.';
+    } else {
+      message = 'Your request has been securely recorded. Automatic email and SMS notifications are not configured yet, so please also use the WhatsApp or email option below.';
+    }
+
     return res.status(201).json({
-      message: emailResult.sent
-        ? 'Your quotation details have been emailed successfully. The team will contact you directly.'
-        : 'Your request has been securely recorded. SMTP email is not configured yet, so please also use the WhatsApp or email button below.',
+      message,
       reference: quote.reference,
-      emailSent: emailResult.sent,
+      emailSent: Boolean(emailResult.sent),
+      smsSent: Boolean(smsResult.sent),
+      emailConfigured,
+      smsConfigured,
       whatsappUrl: `https://wa.me/${QUOTE_PHONE.replace(/\D/g, '')}?text=${text}`,
       emailUrl: `mailto:${QUOTE_EMAIL}?subject=${subject}&body=${text}`
     });
@@ -232,4 +329,6 @@ app.use((error, _req, res, _next) => {
 
 app.listen(PORT, () => {
   console.log(`Stellar Transport server running at http://localhost:${PORT}`);
+  console.log(`Automatic quote email: ${emailConfigured ? 'CONFIGURED' : 'NOT CONFIGURED (see NOTIFICATION-SETUP.md)'}`);
+  console.log(`Automatic quote SMS: ${smsConfigured ? 'CONFIGURED' : 'NOT CONFIGURED (optional; see NOTIFICATION-SETUP.md)'}`);
 });
