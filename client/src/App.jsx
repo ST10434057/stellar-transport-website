@@ -2,15 +2,20 @@ import { useEffect, useMemo, useState } from 'react';
 import gallery from './gallery.json';
 
 const CONTACT = {
-  phoneDisplay: '+27 82 975 7411',
-  phoneLink: '+27829757411',
-  email: 'matteo.africangogo@gmail.com'
+  phoneDisplay: '+27 11 452 9958',
+  phoneLink: '+27114529958',
+  email: 'sangi@stellartrans.co.za'
 };
 
 const GENERAL_CONTACT = {
-  phoneDisplay: '011 452 9958',
+  phoneDisplay: '+27 11 452 9958',
   phoneLink: '+27114529958',
   website: 'www.stellartrans.co.za'
+};
+
+const RECRUITMENT = {
+  email: 'recruitment@stellartrans.co.za',
+  hours: 'Monday–Friday, 08:00–16:00'
 };
 
 const services = [
@@ -121,25 +126,6 @@ function Icon({ name, size = 22 }) {
   return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{icons[name]}</svg>;
 }
 
-function WhatsAppIcon({ size = 30 }) {
-  return (
-    <svg
-      className="whatsapp-logo"
-      width={size}
-      height={size}
-      viewBox="0 0 24 24"
-      aria-hidden="true"
-      focusable="false"
-    >
-      <path
-        fill="currentColor"
-        d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.149-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.095 3.2 5.076 4.487.709.306 1.262.489 1.694.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.981.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.99c-.002 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.14 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413Z"
-      />
-    </svg>
-  );
-}
-
-
 function GalleryImage({ image, className = '', eager = false }) {
   const [source, setSource] = useState(image.src);
   const [failed, setFailed] = useState(false);
@@ -232,17 +218,13 @@ function App() {
     };
   }, [quoteOpen, activeImage]);
 
-  const whatsappLink = useMemo(() => {
-    const message = encodeURIComponent('Hello Stellar Transport. I would like to request a transport quotation.');
-    return `https://wa.me/${CONTACT.phoneLink.replace('+', '')}?text=${message}`;
-  }, []);
 
   const filteredGallery = useMemo(() => {
     const items = galleryCategory === 'All' ? gallery : gallery.filter(item => item.category === galleryCategory);
     return showAllGallery ? items : items.slice(0, 12);
   }, [galleryCategory, showAllGallery]);
 
-  const navItems = ['About', 'Services', 'Safety', 'Operations', 'Fleet', 'Contact'];
+  const navItems = ['About', 'Services', 'Safety', 'Operations', 'Fleet', 'Recruitment', 'Contact'];
 
   const navigate = id => {
     document.getElementById(id.toLowerCase())?.scrollIntoView({ behavior: 'smooth' });
@@ -277,7 +259,7 @@ function App() {
             <span>Trading since 2000</span>
             <span className="topbar__divider" />
             <span>Hazardous &amp; non-hazardous transport</span>
-            <a href={`tel:${CONTACT.phoneLink}`}><Icon name="phone" size={14}/> Quote line: {CONTACT.phoneDisplay}</a>
+            <a href={`tel:${CONTACT.phoneLink}`}><Icon name="phone" size={14}/> Office: {CONTACT.phoneDisplay}</a>
           </div>
         </div>
 
@@ -455,6 +437,27 @@ function App() {
           </div>
         </section>
 
+        <section className="recruitment-section" id="recruitment">
+          <div className="container recruitment-grid">
+            <div className="recruitment-copy">
+              <p className="section-kicker">Careers at Stellar Transport</p>
+              <h2>Build your career with a team that moves safely and reliably.</h2>
+              <p className="lead">If you are interested in joining the Stellar Transport team, whether as a Driver, Operations Controller, Workshop Technician, or in any other position, we would love to hear from you.</p>
+              <p>Please contact our office on <a href={`tel:${GENERAL_CONTACT.phoneLink}`}>{GENERAL_CONTACT.phoneDisplay}</a> during {RECRUITMENT.hours}, or email your CV and application to <a href={`mailto:${RECRUITMENT.email}`}>{RECRUITMENT.email}</a>.</p>
+              <div className="recruitment-actions">
+                <a className="button button--primary" href={`mailto:${RECRUITMENT.email}?subject=${encodeURIComponent('Stellar Transport employment application')}`}>Email your CV <Icon name="mail" size={18}/></a>
+                <a className="button button--outline" href={`tel:${GENERAL_CONTACT.phoneLink}`}>Call the office <Icon name="phone" size={18}/></a>
+              </div>
+            </div>
+            <div className="recruitment-roles" aria-label="Examples of career opportunities">
+              <article><span>01</span><div><h3>Drivers</h3><p>Professional drivers committed to safety, compliance and dependable customer service.</p></div></article>
+              <article><span>02</span><div><h3>Operations Controllers</h3><p>Organised coordinators who support planning, communication and delivery visibility.</p></div></article>
+              <article><span>03</span><div><h3>Workshop Technicians</h3><p>Skilled technical team members who help maintain fleet reliability and road readiness.</p></div></article>
+              <article><span>04</span><div><h3>Other Opportunities</h3><p>Applications for other operational, administrative and support positions are welcome.</p></div></article>
+            </div>
+          </div>
+        </section>
+
         <section className="recognition-section">
           <div className="container recognition-grid">
             <div>
@@ -499,12 +502,9 @@ function App() {
             <button className="button button--white" onClick={() => openQuote()}>Request a quote <Icon name="arrow" size={19}/></button>
           </div>
           <div className="container contact-row">
-            <a href={`tel:${CONTACT.phoneLink}`}><Icon name="phone"/><span><small>Prototype quote line</small>{CONTACT.phoneDisplay}</span></a>
-            <a href={`mailto:${CONTACT.email}`}><Icon name="mail"/><span><small>Prototype quote email</small>{CONTACT.email}</span></a>
-            <a href={whatsappLink} target="_blank" rel="noreferrer">
-              <span className="wa-mark"><WhatsAppIcon size={19} /></span>
-              <span><small>Message us</small>WhatsApp quote enquiry</span>
-            </a>
+            <a href={`tel:${GENERAL_CONTACT.phoneLink}`}><Icon name="phone"/><span><small>Office telephone</small>{GENERAL_CONTACT.phoneDisplay}</span></a>
+            <a href={`mailto:${CONTACT.email}`}><Icon name="mail"/><span><small>Quotation enquiries</small>{CONTACT.email}</span></a>
+            <a href={`mailto:${RECRUITMENT.email}`}><Icon name="clipboard"/><span><small>Careers and applications</small>{RECRUITMENT.email}</span></a>
           </div>
         </section>
       </main>
@@ -512,14 +512,14 @@ function App() {
       <footer>
         <div className="container footer-grid">
           <div className="footer-brand"><img src="/images/stellar-logo-white.png" alt="Stellar Transport"/><p>Specialist transportation of hazardous and non-hazardous products across Southern Africa.</p></div>
-          <div><h4>Company</h4><button onClick={() => navigate('About')}>About</button><button onClick={() => navigate('Safety')}>Safety &amp; quality</button><button onClick={() => navigate('Fleet')}>Fleet</button><button onClick={() => navigate('Gallery')}>Gallery</button></div>
+          <div><h4>Company</h4><button onClick={() => navigate('About')}>About</button><button onClick={() => navigate('Safety')}>Safety &amp; quality</button><button onClick={() => navigate('Fleet')}>Fleet</button><button onClick={() => navigate('Recruitment')}>Recruitment</button><button onClick={() => navigate('Gallery')}>Gallery</button></div>
           <div><h4>Locations</h4><span className="footer-location">Edenvale, Gauteng</span><span className="footer-location">Sasolburg, Free State</span><span className="footer-location">Lobatse, Botswana</span></div>
-          <div><h4>Contact</h4><a href={`tel:${GENERAL_CONTACT.phoneLink}`}>Office: {GENERAL_CONTACT.phoneDisplay}</a><a href={`tel:${CONTACT.phoneLink}`}>Quote line: {CONTACT.phoneDisplay}</a><a href={`mailto:${CONTACT.email}`}>{CONTACT.email}</a><button onClick={() => openQuote()}>Request a quote</button></div>
+          <div><h4>Contact</h4><a href={`tel:${GENERAL_CONTACT.phoneLink}`}>Office: {GENERAL_CONTACT.phoneDisplay}</a><a href={`mailto:${CONTACT.email}`}>Quotes: {CONTACT.email}</a><a href={`mailto:${RECRUITMENT.email}`}>Recruitment: {RECRUITMENT.email}</a><button onClick={() => openQuote()}>Request a quote</button></div>
         </div>
         <div className="container footer-bottom"><span>© {new Date().getFullYear()} Vasa Financing Corporation (Pty) Ltd trading as Stellar Transport.</span><span>React + Express website prototype prepared for management review.</span></div>
       </footer>
 
-      <a className="floating-whatsapp" href={whatsappLink} target="_blank" rel="noreferrer" aria-label="Request a quote on WhatsApp"><WhatsAppIcon size={30} /></a>
+      <a className="floating-call" href={`tel:${GENERAL_CONTACT.phoneLink}`} aria-label={`Call Stellar Transport on ${GENERAL_CONTACT.phoneDisplay}`} title={`Call ${GENERAL_CONTACT.phoneDisplay}`}><Icon name="phone" size={26}/></a>
 
       {quoteOpen && <QuoteModal onClose={closeQuote} contact={CONTACT} selectedService={selectedService} />}
       {activeImage && (
@@ -537,7 +537,7 @@ function QuoteModal({ onClose, contact, selectedService = '' }) {
     name: '', company: '', email: '', phone: '', cargo: '', quantity: '', hazardous: '', pickup: '', destination: '', collectionDate: '', deliveryDate: '', service: selectedService, frequency: '', details: '', consent: false, website: ''
   };
   const [form, setForm] = useState(initial);
-  const [status, setStatus] = useState({ state: 'idle', message: '', reference: '', whatsappUrl: '', emailUrl: '', pdfUrl: '', pdfGenerated: false, emailSent: false, pdfEmailAttached: false, smsSent: false, pdfSmsLinkSent: false, pdfSmsMediaSent: false, smsMode: '', emailConfigured: false, emailVerified: false, smsConfigured: false });
+  const [status, setStatus] = useState({ state: 'idle', message: '', reference: '', callUrl: '', emailUrl: '', pdfUrl: '', pdfGenerated: false, emailSent: false, pdfEmailAttached: false, smsSent: false, pdfSmsLinkSent: false, pdfSmsMediaSent: false, smsMode: '', smsRecipientCount: 0, smsDeliveredCount: 0, emailConfigured: false, emailVerified: false, smsConfigured: false });
 
   const update = event => {
     const { name, value, type, checked } = event.target;
@@ -555,13 +555,13 @@ function QuoteModal({ onClose, contact, selectedService = '' }) {
       });
       const data = await response.json();
       if (!response.ok) throw new Error(data.message || 'Unable to send the request.');
-      setStatus({ state: 'success', message: data.message, reference: data.reference, whatsappUrl: data.whatsappUrl, emailUrl: data.emailUrl, pdfUrl: data.pdfUrl || '', pdfGenerated: Boolean(data.pdfGenerated), emailSent: Boolean(data.emailSent), pdfEmailAttached: Boolean(data.pdfEmailAttached), smsSent: Boolean(data.smsSent), pdfSmsLinkSent: Boolean(data.pdfSmsLinkSent), pdfSmsMediaSent: Boolean(data.pdfSmsMediaSent), smsMode: data.smsMode || '', emailConfigured: Boolean(data.emailConfigured), emailVerified: Boolean(data.emailVerified), smsConfigured: Boolean(data.smsConfigured) });
+      setStatus({ state: 'success', message: data.message, reference: data.reference, callUrl: data.callUrl, emailUrl: data.emailUrl, pdfUrl: data.pdfUrl || '', pdfGenerated: Boolean(data.pdfGenerated), emailSent: Boolean(data.emailSent), pdfEmailAttached: Boolean(data.pdfEmailAttached), smsSent: Boolean(data.smsSent), pdfSmsLinkSent: Boolean(data.pdfSmsLinkSent), pdfSmsMediaSent: Boolean(data.pdfSmsMediaSent), smsMode: data.smsMode || '', smsRecipientCount: Number(data.smsRecipientCount || 0), smsDeliveredCount: Number(data.smsDeliveredCount || 0), emailConfigured: Boolean(data.emailConfigured), emailVerified: Boolean(data.emailVerified), smsConfigured: Boolean(data.smsConfigured) });
     } catch (error) {
       const body = encodeURIComponent(`Hello, I would like a Stellar Transport quotation.\n\nName: ${form.name}\nCompany: ${form.company}\nPhone: ${form.phone}\nCargo: ${form.cargo}\nQuantity: ${form.quantity}\nFrom: ${form.pickup}\nTo: ${form.destination}\nDetails: ${form.details}`);
       setStatus({
         state: 'error',
-        message: `${error.message} You can still send the request directly by email or WhatsApp.`,
-        whatsappUrl: `https://wa.me/${contact.phoneLink.replace('+', '')}?text=${body}`,
+        message: `${error.message} You can still contact the Stellar office directly by telephone or email.`,
+        callUrl: `tel:${contact.phoneLink}`,
         emailUrl: `mailto:${contact.email}?subject=${encodeURIComponent('Stellar Transport quote request')}&body=${body}`
       });
     }
@@ -581,11 +581,11 @@ function QuoteModal({ onClose, contact, selectedService = '' }) {
             <div className="notification-status">
               <span className={status.pdfGenerated ? 'sent' : 'pending'}>PDF: {status.pdfGenerated ? 'generated successfully' : 'not generated'}</span>
               <span className={status.emailSent && status.pdfEmailAttached ? 'sent' : 'pending'}>Email: {status.emailSent && status.pdfEmailAttached ? 'sent with PDF attached' : status.emailConfigured ? 'delivery failed - check Gmail setup' : 'not configured'}</span>
-              <span className={status.smsSent ? 'sent' : 'pending'}>SMS: {status.pdfSmsMediaSent ? 'PDF sent as media' : status.pdfSmsLinkSent ? 'secure PDF link sent' : status.smsSent ? 'alert sent' : status.smsConfigured ? 'delivery failed - check Twilio setup' : 'not configured'}</span>
+              <span className={status.smsSent ? 'sent' : 'pending'}>SMS: {status.smsSent ? `${status.pdfSmsMediaSent ? 'PDF sent as media' : status.pdfSmsLinkSent ? 'secure PDF link sent' : 'alert sent'}${status.smsRecipientCount ? ` (${status.smsDeliveredCount}/${status.smsRecipientCount})` : ''}` : status.smsConfigured ? 'delivery failed - check Twilio setup' : 'not configured'}</span>
             </div>
             <div className="success-actions">
               {status.pdfUrl && <a className="button button--primary" href={status.pdfUrl} target="_blank" rel="noreferrer">Open PDF record</a>}
-              <a className={status.pdfUrl ? 'button button--outline' : 'button button--primary'} href={status.whatsappUrl} target="_blank" rel="noreferrer">Send on WhatsApp</a>
+              <a className={status.pdfUrl ? 'button button--outline' : 'button button--primary'} href={status.callUrl}>Call the office</a>
               <a className="button button--outline" href={status.emailUrl}>Open in email</a>
             </div>
             <button className="text-link" onClick={onClose}>Close</button>
@@ -612,8 +612,8 @@ function QuoteModal({ onClose, contact, selectedService = '' }) {
                 <label className="form-wide">Additional details<textarea name="details" value={form.details} onChange={update} maxLength="2500" rows="4" placeholder="Packaging, loading or off-loading requirements, site restrictions, product documentation or anything else we should know."/></label>
                 <label className="form-wide consent-field"><input type="checkbox" name="consent" checked={form.consent} onChange={update} required/><span>I agree that Stellar Transport may use these details to respond to this quotation enquiry. *</span></label>
               </div>
-              {status.state === 'error' && <div className="form-error"><p>{status.message}</p><a href={status.whatsappUrl} target="_blank" rel="noreferrer">WhatsApp</a><a href={status.emailUrl}>Email</a></div>}
-              <div className="form-footer"><p>When notifications are configured, the website generates a formal PDF, attaches it to the email sent to {contact.email}, and sends an SMS containing a secure PDF link to {contact.phoneDisplay}. An MMS/PDF attachment can also be attempted where the sender and mobile network support it.</p><button className="button button--primary" disabled={status.state === 'loading'}>{status.state === 'loading' ? 'Sending…' : 'Submit quote request'} <Icon name="arrow" size={18}/></button></div>
+              {status.state === 'error' && <div className="form-error"><p>{status.message}</p><a href={status.callUrl}>Call office</a><a href={status.emailUrl}>Email</a></div>}
+              <div className="form-footer"><p>When notifications are configured, the website generates a formal PDF, emails it to Stellar Transport’s quotation team and sends SMS alerts to the designated managers. The public website displays only the main office contact details.</p><button className="button button--primary" disabled={status.state === 'loading'}>{status.state === 'loading' ? 'Sending…' : 'Submit quote request'} <Icon name="arrow" size={18}/></button></div>
             </form>
           </>
         )}

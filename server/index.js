@@ -15,8 +15,8 @@ const app = express();
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const PORT = Number(process.env.PORT) || 5000;
-const QUOTE_EMAIL = process.env.QUOTE_EMAIL || 'matteo.africangogo@gmail.com';
-const QUOTE_PHONE = process.env.QUOTE_PHONE || '+27829757411';
+const QUOTE_EMAILS = process.env.QUOTE_EMAILS || 'sangi@stellartrans.co.za,valerio@stellartrans.co.za';
+const PUBLIC_OFFICE_PHONE = process.env.PUBLIC_OFFICE_PHONE || '+27114529958';
 const DATA_FILE = path.join(__dirname, 'data', 'quotes.jsonl');
 const PDF_DIR = path.join(__dirname, 'data', 'quote-pdfs');
 const isProduction = process.env.NODE_ENV === 'production';
@@ -25,6 +25,19 @@ function configuredValue(value) {
   const normalized = String(value || '').trim();
   return Boolean(normalized) && !/^(PASTE_|YOUR_|CHANGE_|REPLACE_)/i.test(normalized);
 }
+
+function recipientList(value) {
+  return [...new Set(String(value || '')
+    .split(/[;,\n]/)
+    .map(item => item.trim())
+    .filter(Boolean))];
+}
+
+const quoteEmailRecipients = recipientList(QUOTE_EMAILS);
+const smsRecipients = recipientList(
+  process.env.SMS_TO_NUMBERS ||
+  '+27836277211,+27836777066'
+);
 
 const emailConfigured = Boolean(
   configuredValue(process.env.SMTP_HOST) &&
@@ -70,7 +83,7 @@ const quoteLimiter = rateLimit({
   limit: 8,
   standardHeaders: 'draft-8',
   legacyHeaders: false,
-  message: { message: 'Too many quotation attempts were received. Please wait and try again, or use the direct WhatsApp option.' }
+  message: { message: 'Too many quotation attempts were received. Please wait and try again, or contact the Stellar office directly.' }
 });
 
 function clean(value, max = 1000) {
@@ -184,7 +197,7 @@ async function sendQuoteEmail(quote, pdfBuffer, filename) {
 
   const info = await transporter.sendMail({
     from: process.env.SMTP_FROM || `Stellar Website <${process.env.SMTP_USER}>`,
-    to: QUOTE_EMAIL,
+    to: quoteEmailRecipients,
     replyTo: quote.email,
     subject: `New Stellar quote request - ${quote.reference}`,
     text: `${quoteText(quote)}\n\nA formal PDF request record is attached.`,
@@ -197,7 +210,7 @@ async function sendQuoteEmail(quote, pdfBuffer, filename) {
     }]
   });
 
-  return { sent: true, messageId: info.messageId, pdfAttached: true };
+  return { sent: true, messageId: info.messageId, pdfAttached: true, recipientCount: quoteEmailRecipients.length };
 }
 
 function isPublicHttpUrl(value) {
@@ -261,20 +274,7 @@ function addTwilioSender(parameters) {
   }
 }
 
-async function sendQuoteSms(quote, pdfUrl) {
-  const {
-    TWILIO_ACCOUNT_SID,
-    TWILIO_AUTH_TOKEN,
-    TWILIO_FROM_NUMBER,
-    TWILIO_MESSAGING_SERVICE_SID,
-    SMS_TO_NUMBER
-  } = process.env;
-
-  if (!TWILIO_ACCOUNT_SID || !TWILIO_AUTH_TOKEN || (!TWILIO_FROM_NUMBER && !TWILIO_MESSAGING_SERVICE_SID)) {
-    return { sent: false, reason: 'Twilio SMS is not configured', pdfLinkIncluded: false, mediaAttached: false };
-  }
-
-  const to = SMS_TO_NUMBER || QUOTE_PHONE;
+async function sendQuoteSmsToRecipient(quote, pdfUrl, to) {
   const baseParameters = new URLSearchParams({
     To: to,
     Body: quoteSms(quote, pdfUrl)
@@ -287,19 +287,64 @@ async function sendQuoteSms(quote, pdfUrl) {
     mediaParameters.set('MediaUrl', pdfUrl);
     try {
       const result = await postTwilioMessage(mediaParameters);
-      return { sent: true, sid: result.sid, pdfLinkIncluded: true, mediaAttached: true, mode: 'MMS/PDF media' };
+      return { sent: true, to, sid: result.sid, pdfLinkIncluded: true, mediaAttached: true, mode: 'MMS/PDF media' };
     } catch (error) {
-      console.error(`Twilio PDF media attempt failed; retrying as SMS with a secure PDF link: ${error.message}`);
+      console.error(`Twilio PDF media attempt failed for ${to}; retrying as SMS with a secure PDF link: ${error.message}`);
     }
   }
 
   const result = await postTwilioMessage(baseParameters);
   return {
     sent: true,
+    to,
     sid: result.sid,
     pdfLinkIncluded: Boolean(pdfUrl),
     mediaAttached: false,
     mode: pdfUrl ? 'SMS with PDF link' : 'SMS alert'
+  };
+}
+
+async function sendQuoteSms(quote, pdfUrl) {
+  const {
+    TWILIO_ACCOUNT_SID,
+    TWILIO_AUTH_TOKEN,
+    TWILIO_FROM_NUMBER,
+    TWILIO_MESSAGING_SERVICE_SID
+  } = process.env;
+
+  if (!TWILIO_ACCOUNT_SID || !TWILIO_AUTH_TOKEN || (!TWILIO_FROM_NUMBER && !TWILIO_MESSAGING_SERVICE_SID)) {
+    return { sent: false, reason: 'Twilio SMS is not configured', pdfLinkIncluded: false, mediaAttached: false, recipientCount: smsRecipients.length, deliveredCount: 0 };
+  }
+
+  if (!smsRecipients.length) {
+    return { sent: false, reason: 'No SMS recipients are configured', pdfLinkIncluded: false, mediaAttached: false, recipientCount: 0, deliveredCount: 0 };
+  }
+
+  const outcomes = await Promise.allSettled(
+    smsRecipients.map(to => sendQuoteSmsToRecipient(quote, pdfUrl, to))
+  );
+  const delivered = outcomes
+    .filter(outcome => outcome.status === 'fulfilled' && outcome.value.sent)
+    .map(outcome => outcome.value);
+  const failures = outcomes
+    .filter(outcome => outcome.status === 'rejected')
+    .map(outcome => outcome.reason?.message || 'Unknown SMS error');
+
+  failures.forEach((reason, index) => console.error(`Quote SMS delivery failure ${index + 1}: ${reason}`));
+
+  return {
+    sent: delivered.length > 0,
+    allSent: delivered.length === smsRecipients.length,
+    recipientCount: smsRecipients.length,
+    deliveredCount: delivered.length,
+    pdfLinkIncluded: delivered.some(result => result.pdfLinkIncluded),
+    mediaAttached: delivered.some(result => result.mediaAttached),
+    mode: delivered.some(result => result.mediaAttached)
+      ? 'MMS/PDF media'
+      : delivered.length
+        ? (pdfUrl ? 'SMS with PDF link' : 'SMS alert')
+        : '',
+    failures
   };
 }
 
@@ -321,6 +366,8 @@ app.get('/api/health', (_req, res) => {
       emailVerified,
       emailVerificationMessage,
       smsConfigured,
+      emailRecipientCount: quoteEmailRecipients.length,
+      smsRecipientCount: smsRecipients.length,
       pdfGeneration: true
     }
   });
@@ -414,7 +461,7 @@ app.post('/api/quotes', quoteLimiter, async (req, res) => {
       : { sent: false, reason: emailOutcome.reason?.message || 'Email failed', pdfAttached: false };
     const smsResult = smsOutcome.status === 'fulfilled'
       ? smsOutcome.value
-      : { sent: false, reason: smsOutcome.reason?.message || 'SMS failed', pdfLinkIncluded: false, mediaAttached: false };
+      : { sent: false, reason: smsOutcome.reason?.message || 'SMS failed', pdfLinkIncluded: false, mediaAttached: false, recipientCount: smsRecipients.length, deliveredCount: 0 };
 
     if (emailOutcome.status === 'rejected') console.error('Quote email failed:', emailResult.reason);
     if (smsOutcome.status === 'rejected') console.error('Quote SMS failed:', smsResult.reason);
@@ -424,9 +471,12 @@ app.post('/api/quotes', quoteLimiter, async (req, res) => {
 
     let message = 'Your request has been securely recorded and its PDF record was generated.';
     if (emailResult.sent && smsResult.sent) {
+      const smsAudience = smsResult.allSent
+        ? 'both designated managers'
+        : `${smsResult.deliveredCount} of ${smsResult.recipientCount} designated managers`;
       message = smsResult.mediaAttached
-        ? 'Your request was recorded. A formal PDF was emailed to the Stellar team and sent to the notification number as media.'
-        : 'Your request was recorded. A formal PDF was emailed to the Stellar team, and an SMS containing its secure PDF link was sent to the notification number.';
+        ? `Your request was recorded. A formal PDF was emailed to the Stellar quotation team and sent as media to ${smsAudience}.`
+        : `Your request was recorded. A formal PDF was emailed to the Stellar quotation team, and an SMS containing its secure PDF link was sent to ${smsAudience}.`;
     } else if (emailResult.sent) {
       message = 'Your request was recorded, and a formal PDF containing all supplied details was emailed automatically to the Stellar team.';
     } else if (smsResult.sent) {
@@ -434,7 +484,7 @@ app.post('/api/quotes', quoteLimiter, async (req, res) => {
     } else if (emailConfigured || smsConfigured) {
       message = 'Your request and PDF were saved, but one or more automatic notifications could not be delivered. The Stellar team should check the server notification settings.';
     } else {
-      message = 'Your request and PDF were saved. Automatic email and SMS are not configured yet, so please also use the WhatsApp or email option below.';
+      message = 'Your request and PDF were saved. Automatic email and SMS are not configured yet, so please contact the Stellar office by telephone or email.';
     }
 
     return res.status(201).json({
@@ -448,15 +498,17 @@ app.post('/api/quotes', quoteLimiter, async (req, res) => {
       pdfSmsLinkSent: Boolean(smsResult.pdfLinkIncluded),
       pdfSmsMediaSent: Boolean(smsResult.mediaAttached),
       smsMode: smsResult.mode || '',
+      smsRecipientCount: smsResult.recipientCount || 0,
+      smsDeliveredCount: smsResult.deliveredCount || 0,
       emailConfigured,
       emailVerified,
       smsConfigured,
-      whatsappUrl: `https://wa.me/${QUOTE_PHONE.replace(/\D/g, '')}?text=${text}`,
-      emailUrl: `mailto:${QUOTE_EMAIL}?subject=${subject}&body=${text}`
+      callUrl: `tel:${PUBLIC_OFFICE_PHONE}`,
+      emailUrl: `mailto:${quoteEmailRecipients.join(',')}?subject=${subject}&body=${text}`
     });
   } catch (error) {
     console.error('Quote request error:', error);
-    return res.status(500).json({ message: 'The quote request could not be saved. Please use the direct WhatsApp or email option.' });
+    return res.status(500).json({ message: 'The quote request could not be saved. Please contact the Stellar office by telephone or email.' });
   }
 });
 
@@ -475,7 +527,9 @@ app.use((error, _req, res, _next) => {
 app.listen(PORT, () => {
   console.log(`Stellar Transport server running at http://localhost:${PORT}`);
   console.log(`Automatic PDF quote generation: ENABLED`);
+  console.log(`Quote PDF email recipients configured: ${quoteEmailRecipients.length}`);
   console.log(`Automatic quote email: ${emailConfigured ? 'CONFIGURED - verifying connection...' : 'NOT CONFIGURED (see NOTIFICATION-SETUP.md)'}`);
+  console.log(`Quote SMS recipients configured: ${smsRecipients.length}`);
   console.log(`Automatic quote SMS/PDF link: ${smsConfigured ? 'CONFIGURED' : 'NOT CONFIGURED (optional; see NOTIFICATION-SETUP.md)'}`);
   if (emailConfigured) verifyEmailConfiguration();
 });
