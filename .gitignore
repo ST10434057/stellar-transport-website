@@ -16,3 +16,18 @@ server/data/quote-pdfs/
 client/.env
 client/.env.*
 server/data/*.tmp
+
+# Local dependencies, deployment configuration and data
+dist/
+!.env.example
+*-secrets.php
+*.sqlite
+*.sqlite3
+*.sqlite-wal
+*.sqlite-shm
+*.db
+data/
+private/
+uploads/
+backups/
+tmp/
