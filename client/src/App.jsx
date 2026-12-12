@@ -367,7 +367,7 @@ function App() {
         <section className="trust-strip" aria-label="Key credentials">
           <div className="container trust-strip__inner">
             <span>SQAS-Africa</span><i />
-            <span>Responsible Care</span><i />
+            <span>CAIA Member</span><i />
             <span>Dangerous Goods Specialists</span><i />
             <span>Live Fleet Visibility</span><i />
             <span>Southern African Capability</span>
@@ -377,7 +377,7 @@ function App() {
         <section className="section about-section" id="about">
           <div className="container about-grid">
             <div className="about-visual reveal-card">
-              <img src="/images/stellar-previews/half1/_DSC4850.jpg" alt="Stellar House, the main Stellar Transport building" />
+              <img src="/images/photos/half1/_DSC4850.jpg" alt="Stellar House, the main Stellar Transport building" />
               <div className="experience-card"><strong>25+</strong><span>years operating as Stellar Transport</span></div>
               <div className="image-border" />
             </div>
@@ -426,7 +426,7 @@ function App() {
               </div>
             </div>
             <div className="safety-visual">
-              <img src="/images/stellar-previews/half2/_DSC5054 1.jpg" alt="Stellar Transport specialist tanker and truck" />
+              <img src="/images/photos/half2/_DSC5054 1.jpg" alt="Stellar Transport specialist tanker and truck" />
               <div className="safety-badge"><Icon name="shield" size={34}/><strong>Safety first</strong><span>From dispatch to controlled off-loading</span></div>
               <div className="safety-stat"><span>SQAS-Africa since</span><strong>2003</strong></div>
             </div>
@@ -449,8 +449,8 @@ function App() {
                 ))}
               </div>
               <div className="operations-media">
-                <img className="operations-media__primary" src="/images/stellar-previews/half2/_DSC4882.jpg" alt="Stellar Transport vehicle undergoing workshop inspection and maintenance" />
-                <img className="operations-media__secondary" src="/images/stellar-previews/half2/_DSC4940.jpg" alt="Stellar Transport depot and workshop facilities" />
+                <img className="operations-media__primary" src="/images/photos/half2/_DSC4882.jpg" alt="Stellar Transport vehicle undergoing workshop inspection and maintenance" />
+                <img className="operations-media__secondary" src="/images/photos/half2/_DSC4940.jpg" alt="Stellar Transport depot and workshop facilities" />
                 <div className="operations-media__label"><span>People + process + technology</span><strong>Reliable execution</strong></div>
               </div>
             </div>
@@ -493,7 +493,7 @@ function App() {
 
         <section className="people-section">
           <div className="container people-grid">
-            <div className="people-image"><img src="/images/stellar-previews/half1/12395f41-dc7a-4db8-b502-dd0d897fd83a.jpg" alt="Stellar Transport staff and operations team" /></div>
+            <div className="people-image"><img src="/images/photos/half1/12395f41-dc7a-4db8-b502-dd0d897fd83a.jpg" alt="Stellar Transport staff and operations team" /></div>
             <div className="people-copy">
               <p className="section-kicker">The people behind every delivery</p>
               <h2>Experience, accountability and a shared safety culture.</h2>
@@ -540,7 +540,7 @@ function App() {
           <div className="container">
             <div className="section-heading gallery-heading">
               <div><p className="section-kicker">Stellar in action</p><h2>Fleet, people, operations and facilities.</h2></div>
-              <p>All 57 newly supplied Stellar photographs are organised into fleet, facilities, operations and people. The gallery uses sharp web previews for clean browsing; the untouched full-resolution original only opens after you click a photograph.</p>
+              <p>Stellar Transport’s fleet, facilities, operations and people — presented in a carefully organised gallery for fast, high-quality browsing on desktop and mobile.</p>
             </div>
             <div className="gallery-filters" role="group" aria-label="Filter gallery">
               {categories.map(category => <button className={galleryCategory === category ? 'active' : ''} key={category} onClick={() => changeCategory(category)}>{category}</button>)}
@@ -589,10 +589,10 @@ function App() {
         <div className="container footer-grid">
           <div className="footer-brand"><img src="/images/stellar-logo-white.png" alt="Stellar Transport"/><p>Specialist transportation of hazardous and non-hazardous products across Southern Africa.</p></div>
           <div><h4>Company</h4><button onClick={() => navigate('About')}>About</button><button onClick={() => navigate('Safety')}>Safety &amp; quality</button><button onClick={() => navigate('Fleet')}>Fleet</button><button onClick={() => navigate('Recruitment')}>Recruitment</button><button onClick={() => navigate('Gallery')}>Gallery</button><a href="/privacy.html" target="_blank" rel="noreferrer">Privacy notice</a></div>
-          <div><h4>Locations</h4><span className="footer-location">Edenvale, Gauteng</span><span className="footer-location">Sasolburg, Free State</span><span className="footer-location">Lobatse, Botswana</span></div>
+          <div><h4>Locations</h4><span className="footer-location"><strong>Head Office</strong><br/>19 Fountain Rd, Eastleigh, Edenvale, Johannesburg, South Africa</span><span className="footer-location"><strong>Satellite Depot</strong><br/>57 Venus Street, Naledi, Sasolburg, South Africa</span><span className="footer-location"><strong>Botswana</strong><br/>Plot 3049, Industrial Site, Lobatse, Botswana</span></div>
           <div><h4>Contact</h4><a href={`tel:${GENERAL_CONTACT.phoneLink}`}>Office: {GENERAL_CONTACT.phoneDisplay}</a><a href={`mailto:${CONTACT.email}`}>Sangi: {CONTACT.email}</a><a href={`mailto:${VALERIO_CONTACT.email}`}>Valerio: {VALERIO_CONTACT.email}</a><a href={`mailto:${RECRUITMENT.email}`}>Recruitment: {RECRUITMENT.email}</a><button onClick={() => openQuote()}>Request a quote</button></div>
         </div>
-        <div className="container footer-bottom"><span>© {new Date().getFullYear()} Vasa Financing Corporation (Pty) Ltd trading as Stellar Transport.</span><span>React + Express website prototype prepared for management review.</span></div>
+        <div className="container footer-bottom"><span>© {new Date().getFullYear()} Vasa Financing Corporation (Pty) Ltd trading as Stellar Transport. All rights reserved.</span><span>Member of the Chemical &amp; Allied Industries Association (CAIA).</span></div>
       </footer>
 
       <a className="floating-call" href={`tel:${GENERAL_CONTACT.phoneLink}`} aria-label={`Call Stellar Transport on ${GENERAL_CONTACT.phoneDisplay}`} title={`Call ${GENERAL_CONTACT.phoneDisplay}`}><Icon name="phone" size={26}/></a>
@@ -703,8 +703,8 @@ function QuoteModal({ onClose, contact, selectedService = '' }) {
             <div className="reference">Quote reference <strong>{status.reference}</strong></div>
             <div className="notification-status">
               <span className={status.pdfGenerated ? 'sent' : 'pending'}>PDF: {status.pdfGenerated ? 'generated successfully' : 'not generated'}</span>
-              <span className={status.emailSent && status.pdfEmailAttached ? 'sent' : 'pending'}>Email: {status.emailSent && status.pdfEmailAttached ? `sent with PDF attached${status.emailRecipientCount ? ` (${status.emailDeliveredCount}/${status.emailRecipientCount})` : ''}` : status.emailConfigured ? 'delivery failed - check Gmail setup' : 'not configured'}</span>
-              <span className={status.smsSent ? 'sent' : 'pending'}>SMS: {status.smsSent ? `${status.pdfSmsMediaSent ? 'PDF sent as media' : status.pdfSmsLinkSent ? 'secure PDF link sent' : 'alert sent'}${status.smsRecipientCount ? ` (${status.smsDeliveredCount}/${status.smsRecipientCount})` : ''}` : status.smsConfigured ? 'delivery failed - check Twilio setup' : 'not configured'}</span>
+              <span className={status.emailSent && status.pdfEmailAttached ? 'sent' : 'pending'}>Email: {status.emailSent && status.pdfEmailAttached ? `sent with PDF attached${status.emailRecipientCount ? ` (${status.emailDeliveredCount}/${status.emailRecipientCount})` : ''}` : status.emailConfigured ? 'delivery failed - please contact the office' : 'delivery pending'}</span>
+              {(status.smsConfigured || status.smsSent) && <span className={status.smsSent ? 'sent' : 'pending'}>SMS: {status.smsSent ? `${status.pdfSmsMediaSent ? 'PDF sent as media' : status.pdfSmsLinkSent ? 'secure PDF link sent' : 'alert sent'}${status.smsRecipientCount ? ` (${status.smsDeliveredCount}/${status.smsRecipientCount})` : ''}` : 'delivery failed - please contact the office'}</span>}
             </div>
             <div className="success-actions">
               {status.pdfUrl && <a className="button button--primary" href={status.pdfUrl} target="_blank" rel="noreferrer">Open PDF record</a>}

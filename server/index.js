@@ -26,7 +26,8 @@ const __dirname = path.dirname(__filename);
 const PORT = Number(process.env.PORT) || 5000;
 const isProduction = process.env.NODE_ENV === 'production';
 
-const QUOTE_EMAILS = process.env.QUOTE_EMAILS || 'sangi@stellartrans.co.za,valerio@stellartrans.co.za';
+// Client-approved quotation recipients. These are intentionally fixed for the current Stellar launch.
+const QUOTE_EMAILS = 'sangi@stellartrans.co.za,valerio@stellartrans.co.za';
 const PUBLIC_OFFICE_PHONE = process.env.PUBLIC_OFFICE_PHONE || '+27114529958';
 const DATA_FILE = path.join(__dirname, 'data', 'quotes.jsonl');
 const PDF_DIR = path.join(__dirname, 'data', 'quote-pdfs');
@@ -66,11 +67,18 @@ const turnstileSecretKey = configuredValue(process.env.TURNSTILE_SECRET_KEY)
   ? process.env.TURNSTILE_SECRET_KEY.trim()
   : TURNSTILE_USE_TEST_KEYS ? TURNSTILE_TEST_SECRET_KEY : '';
 const turnstileEnabled = Boolean(turnstileSiteKey && turnstileSecretKey);
-const emailConfigured = Boolean(
-  configuredValue(process.env.SMTP_HOST) &&
-  configuredValue(process.env.SMTP_USER) &&
-  configuredValue(process.env.SMTP_PASS)
-);
+function smtpConfigurationProblems() {
+  const problems = [];
+  if (!configuredValue(process.env.SMTP_HOST)) problems.push('SMTP_HOST is missing');
+  if (!configuredValue(process.env.SMTP_USER)) problems.push('SMTP_USER is missing');
+  else if (!validEmail(String(process.env.SMTP_USER).trim())) problems.push('SMTP_USER must be the sending email address, not an App Password');
+  if (!configuredValue(process.env.SMTP_PASS)) problems.push('SMTP_PASS is missing');
+  if (!quoteEmailRecipients.length) problems.push('No quote email recipients are configured');
+  return problems;
+}
+
+const emailConfigurationProblems = smtpConfigurationProblems();
+const emailConfigured = emailConfigurationProblems.length === 0;
 const smsConfigured = Boolean(
   configuredValue(process.env.TWILIO_ACCOUNT_SID) &&
   configuredValue(process.env.TWILIO_AUTH_TOKEN) &&
@@ -299,14 +307,25 @@ async function verifyEmailConfiguration() {
 
 async function sendQuoteEmail(quote, pdfBuffer, filename) {
   const transporter = getMailTransporter();
-  if (!transporter) return { sent: false, reason: 'SMTP is not configured' };
+  if (!transporter) {
+    return {
+      sent: false,
+      allSent: false,
+      reason: emailConfigurationProblems.join('; ') || 'SMTP is not configured',
+      pdfAttached: false,
+      recipientCount: quoteEmailRecipients.length,
+      deliveredCount: 0,
+      failures: []
+    };
+  }
 
-  const info = await transporter.sendMail({
+  const baseMessage = {
     from: process.env.SMTP_FROM || `Stellar Website <${process.env.SMTP_USER}>`,
-    to: quoteEmailRecipients,
     replyTo: quote.email,
     subject: `New Stellar quote request - ${quote.reference}`,
-    text: `${quoteText(quote)}\n\nA formal PDF request record is attached.`,
+    text: `${quoteText(quote)}
+
+A formal PDF request record is attached.`,
     html: quoteHtml(quote),
     attachments: [{
       filename,
@@ -314,9 +333,37 @@ async function sendQuoteEmail(quote, pdfBuffer, filename) {
       contentType: 'application/pdf',
       contentDisposition: 'attachment'
     }]
-  });
+  };
 
-  return { sent: true, messageId: info.messageId, pdfAttached: true, recipientCount: quoteEmailRecipients.length };
+  // Send separately so a problem with one mailbox cannot prevent the other
+  // authorised quotation recipient from receiving the request.
+  const outcomes = await Promise.allSettled(
+    quoteEmailRecipients.map(async recipient => {
+      const info = await transporter.sendMail({ ...baseMessage, to: recipient });
+      const rejected = Array.isArray(info.rejected) ? info.rejected : [];
+      if (rejected.length) throw new Error(`SMTP rejected ${recipient}: ${rejected.join(', ')}`);
+      return { recipient, messageId: info.messageId };
+    })
+  );
+
+  const delivered = outcomes
+    .filter(outcome => outcome.status === 'fulfilled')
+    .map(outcome => outcome.value);
+  const failures = outcomes
+    .filter(outcome => outcome.status === 'rejected')
+    .map((outcome, index) => outcome.reason?.message || `Email delivery ${index + 1} failed`);
+
+  failures.forEach(reason => console.error('Quote email delivery failure:', reason));
+
+  return {
+    sent: delivered.length > 0,
+    allSent: delivered.length === quoteEmailRecipients.length,
+    pdfAttached: delivered.length > 0,
+    recipientCount: quoteEmailRecipients.length,
+    deliveredCount: delivered.length,
+    deliveredRecipients: delivered.map(item => item.recipient),
+    failures
+  };
 }
 
 function isPublicHttpUrl(value) {
@@ -742,7 +789,7 @@ app.post('/api/quotes', quoteLimiter, async (req, res) => {
 
     const emailResult = emailOutcome.status === 'fulfilled'
       ? emailOutcome.value
-      : { sent: false, reason: emailOutcome.reason?.message || 'Email failed', pdfAttached: false };
+      : { sent: false, allSent: false, reason: emailOutcome.reason?.message || 'Email failed', pdfAttached: false, recipientCount: quoteEmailRecipients.length, deliveredCount: 0, failures: [] };
     const smsResult = smsOutcome.status === 'fulfilled'
       ? smsOutcome.value
       : { sent: false, reason: smsOutcome.reason?.message || 'SMS failed', pdfLinkIncluded: false, mediaAttached: false, recipientCount: smsRecipients.length, deliveredCount: 0 };
@@ -756,11 +803,13 @@ app.post('/api/quotes', quoteLimiter, async (req, res) => {
     let message = 'Your request has been securely recorded and its PDF record was generated.';
     if (emailResult.sent && smsResult.sent) {
       const smsAudience = smsResult.allSent ? 'both designated managers' : `${smsResult.deliveredCount} of ${smsResult.recipientCount} designated managers`;
+      const emailAudience = emailResult.allSent ? 'both quotation email recipients' : `${emailResult.deliveredCount} of ${emailResult.recipientCount} quotation email recipients`;
       message = smsResult.mediaAttached
-        ? `Your request was recorded. A formal PDF was emailed to the Stellar quotation team and sent as media to ${smsAudience}.`
-        : `Your request was recorded. A formal PDF was emailed to the Stellar quotation team, and an SMS containing its time-limited PDF link was sent to ${smsAudience}.`;
+        ? `Your request was recorded. A formal PDF was emailed to ${emailAudience} and sent as media to ${smsAudience}.`
+        : `Your request was recorded. A formal PDF was emailed to ${emailAudience}, and an SMS containing its time-limited PDF link was sent to ${smsAudience}.`;
     } else if (emailResult.sent) {
-      message = 'Your request was recorded, and a formal PDF containing all supplied details was emailed automatically to the Stellar team.';
+      const emailAudience = emailResult.allSent ? 'both quotation recipients' : `${emailResult.deliveredCount} of ${emailResult.recipientCount} quotation recipients`;
+      message = `Your request was recorded, and a formal PDF containing all supplied details was emailed automatically to ${emailAudience}.`;
     } else if (smsResult.sent) {
       message = 'Your request was recorded, and an SMS notification containing a time-limited PDF link was sent automatically to the Stellar team.';
     } else if (emailConfigured || smsConfigured) {
@@ -777,6 +826,8 @@ app.post('/api/quotes', quoteLimiter, async (req, res) => {
       pdfLinkExpiresAt: pdfExpiresAt,
       emailSent: Boolean(emailResult.sent),
       pdfEmailAttached: Boolean(emailResult.pdfAttached),
+      emailRecipientCount: emailResult.recipientCount || quoteEmailRecipients.length,
+      emailDeliveredCount: emailResult.deliveredCount || 0,
       smsSent: Boolean(smsResult.sent),
       pdfSmsLinkSent: Boolean(smsResult.pdfLinkIncluded),
       pdfSmsMediaSent: Boolean(smsResult.mediaAttached),
@@ -823,6 +874,7 @@ const server = app.listen(PORT, () => {
   console.log(`Turnstile: ${turnstileEnabled ? (turnstileSiteKey === TURNSTILE_TEST_SITE_KEY ? 'TEST MODE - replace with real keys before launch' : 'CONFIGURED') : TURNSTILE_REQUIRED ? 'REQUIRED BUT NOT CONFIGURED' : 'DISABLED'}`);
   console.log(`Quote PDF email recipients configured: ${quoteEmailRecipients.length}`);
   console.log(`Automatic quote email: ${emailConfigured ? 'CONFIGURED - verifying connection...' : 'NOT CONFIGURED'}`);
+  if (!emailConfigured) emailConfigurationProblems.forEach(problem => console.error(`Email setup: ${problem}`));
   console.log(`Quote SMS recipients configured: ${smsRecipients.length}`);
   console.log(`Automatic quote SMS/PDF link: ${smsConfigured ? 'CONFIGURED' : 'NOT CONFIGURED (optional)'}`);
   if (ALLOW_QUICK_TUNNELS) console.warn('Quick Tunnel compatibility is enabled for prototype review. Disable it for the permanent domain.');
