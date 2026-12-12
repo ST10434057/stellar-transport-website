@@ -160,6 +160,7 @@ function GalleryImage({ image, className = '', eager = false }) {
 function App() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [quoteOpen, setQuoteOpen] = useState(false);
+  const [selectedService, setSelectedService] = useState('');
   const [activeImage, setActiveImage] = useState(null);
   const [scrolled, setScrolled] = useState(false);
   const [headerHidden, setHeaderHidden] = useState(false);
@@ -202,6 +203,7 @@ function App() {
     const onKey = event => {
       if (event.key === 'Escape') {
         setQuoteOpen(false);
+        setSelectedService('');
         setActiveImage(null);
       }
     };
@@ -227,6 +229,17 @@ function App() {
   const navigate = id => {
     document.getElementById(id.toLowerCase())?.scrollIntoView({ behavior: 'smooth' });
     setMenuOpen(false);
+  };
+
+  const openQuote = (service = '') => {
+    setSelectedService(service);
+    setQuoteOpen(true);
+    setMenuOpen(false);
+  };
+
+  const closeQuote = () => {
+    setQuoteOpen(false);
+    setSelectedService('');
   };
 
   const changeCategory = category => {
@@ -256,7 +269,7 @@ function App() {
           </a>
           <nav className={`nav-links ${menuOpen ? 'nav-links--open' : ''}`} aria-label="Main navigation">
             {navItems.map(item => <button key={item} onClick={() => navigate(item)}>{item}</button>)}
-            <button className="nav-quote" onClick={() => { setQuoteOpen(true); setMenuOpen(false); }}>Request a quote <Icon name="arrow" size={18}/></button>
+            <button className="nav-quote" onClick={() => openQuote()}>Request a quote <Icon name="arrow" size={18}/></button>
           </nav>
           <button className="menu-button" onClick={() => setMenuOpen(!menuOpen)} aria-label="Toggle navigation menu" aria-expanded={menuOpen}>
             <Icon name={menuOpen ? 'close' : 'menu'} />
@@ -273,7 +286,7 @@ function App() {
             <h1>Delivering safety.<br/><em>Driving reliability.</em></h1>
             <p className="hero-copy">Specialist hazardous and non-hazardous road transport backed by trained people, compliant equipment, operational visibility and a safety-first culture.</p>
             <div className="hero-actions">
-              <button className="button button--primary" onClick={() => setQuoteOpen(true)}>Request a transport quote <Icon name="arrow" size={19}/></button>
+              <button className="button button--primary" onClick={() => openQuote()}>Request a transport quote <Icon name="arrow" size={19}/></button>
               <button className="button button--ghost" onClick={() => navigate('Services')}>Explore our capabilities</button>
             </div>
             <div className="hero-trust">
@@ -329,7 +342,7 @@ function App() {
                   <div className="service-card__top"><span className="service-icon"><Icon name={service.icon} size={34}/></span><span className="service-number">{service.number}</span></div>
                   <h3>{service.title}</h3>
                   <p>{service.text}</p>
-                  <button onClick={() => setQuoteOpen(true)}>Discuss this service <Icon name="arrow" size={17}/></button>
+                  <button onClick={() => openQuote(service.title)}>Discuss this service <Icon name="arrow" size={17}/></button>
                 </article>
               ))}
             </div>
@@ -465,7 +478,7 @@ function App() {
               <p className="section-kicker">Start the conversation</p>
               <h2>Tell us what needs to move.<br/>We’ll help plan the right solution.</h2>
             </div>
-            <button className="button button--white" onClick={() => setQuoteOpen(true)}>Request a quote <Icon name="arrow" size={19}/></button>
+            <button className="button button--white" onClick={() => openQuote()}>Request a quote <Icon name="arrow" size={19}/></button>
           </div>
           <div className="container contact-row">
             <a href={`tel:${CONTACT.phoneLink}`}><Icon name="phone"/><span><small>Prototype quote line</small>{CONTACT.phoneDisplay}</span></a>
@@ -480,14 +493,14 @@ function App() {
           <div className="footer-brand"><img src="/images/stellar-logo-white.png" alt="Stellar Transport"/><p>Specialist transportation of hazardous and non-hazardous products across Southern Africa.</p></div>
           <div><h4>Company</h4><button onClick={() => navigate('About')}>About</button><button onClick={() => navigate('Safety')}>Safety &amp; quality</button><button onClick={() => navigate('Fleet')}>Fleet</button><button onClick={() => navigate('Gallery')}>Gallery</button></div>
           <div><h4>Locations</h4><span className="footer-location">Edenvale, Gauteng</span><span className="footer-location">Sasolburg, Free State</span><span className="footer-location">Lobatse, Botswana</span></div>
-          <div><h4>Contact</h4><a href={`tel:${GENERAL_CONTACT.phoneLink}`}>Office: {GENERAL_CONTACT.phoneDisplay}</a><a href={`tel:${CONTACT.phoneLink}`}>Quote line: {CONTACT.phoneDisplay}</a><a href={`mailto:${CONTACT.email}`}>{CONTACT.email}</a><button onClick={() => setQuoteOpen(true)}>Request a quote</button></div>
+          <div><h4>Contact</h4><a href={`tel:${GENERAL_CONTACT.phoneLink}`}>Office: {GENERAL_CONTACT.phoneDisplay}</a><a href={`tel:${CONTACT.phoneLink}`}>Quote line: {CONTACT.phoneDisplay}</a><a href={`mailto:${CONTACT.email}`}>{CONTACT.email}</a><button onClick={() => openQuote()}>Request a quote</button></div>
         </div>
         <div className="container footer-bottom"><span>© {new Date().getFullYear()} Vasa Financing Corporation (Pty) Ltd trading as Stellar Transport.</span><span>React + Express website prototype prepared for management review.</span></div>
       </footer>
 
       <a className="floating-whatsapp" href={whatsappLink} target="_blank" rel="noreferrer" aria-label="Request a quote on WhatsApp">WA</a>
 
-      {quoteOpen && <QuoteModal onClose={() => setQuoteOpen(false)} contact={CONTACT} />}
+      {quoteOpen && <QuoteModal onClose={closeQuote} contact={CONTACT} selectedService={selectedService} />}
       {activeImage && (
         <div className="lightbox" role="dialog" aria-modal="true" aria-label="Fleet image preview" onClick={() => setActiveImage(null)}>
           <button onClick={() => setActiveImage(null)} aria-label="Close image"><Icon name="close"/></button>
@@ -498,9 +511,9 @@ function App() {
   );
 }
 
-function QuoteModal({ onClose, contact }) {
+function QuoteModal({ onClose, contact, selectedService = '' }) {
   const initial = {
-    name: '', company: '', email: '', phone: '', cargo: '', quantity: '', hazardous: '', pickup: '', destination: '', collectionDate: '', deliveryDate: '', service: '', frequency: '', details: '', consent: false, website: ''
+    name: '', company: '', email: '', phone: '', cargo: '', quantity: '', hazardous: '', pickup: '', destination: '', collectionDate: '', deliveryDate: '', service: selectedService, frequency: '', details: '', consent: false, website: ''
   };
   const [form, setForm] = useState(initial);
   const [status, setStatus] = useState({ state: 'idle', message: '', reference: '', whatsappUrl: '', emailUrl: '', emailSent: false, smsSent: false, emailConfigured: false, smsConfigured: false });
@@ -561,7 +574,7 @@ function QuoteModal({ onClose, contact }) {
                 <label className="form-wide">Product / cargo *<input name="cargo" value={form.cargo} onChange={update} required maxLength="300" placeholder="What needs to be transported?"/></label>
                 <label>Approximate quantity<input name="quantity" value={form.quantity} onChange={update} maxLength="100" placeholder="Tonnes, litres or units"/></label>
                 <label>Hazardous cargo? *<select name="hazardous" value={form.hazardous} onChange={update} required><option value="">Select</option><option>Yes</option><option>No</option><option>Not sure</option></select></label>
-                <label>Preferred service<select name="service" value={form.service} onChange={update}><option value="">Select</option><option>Dry bulk tanker</option><option>Auger bulk tanker</option><option>Bulk liquid tanker</option><option>Flatbed transport</option><option>Enclosed box vehicle</option><option>Not sure</option></select></label>
+                <label>Preferred service<select name="service" value={form.service} onChange={update}><option value="">Select</option>{services.map(service => <option key={service.title} value={service.title}>{service.title}</option>)}<option value="Not sure">Not sure</option></select></label>
                 <label>Frequency<select name="frequency" value={form.frequency} onChange={update}><option value="">Select</option><option>Once-off</option><option>Daily</option><option>Weekly</option><option>Monthly</option><option>Ongoing contract</option><option>Not sure</option></select></label>
                 <label>Collection point *<input name="pickup" value={form.pickup} onChange={update} required maxLength="240" placeholder="Town / site / province"/></label>
                 <label>Delivery point *<input name="destination" value={form.destination} onChange={update} required maxLength="240" placeholder="Town / site / country"/></label>
