@@ -1,0 +1,514 @@
+import { useEffect, useMemo, useState } from 'react';
+import gallery from './gallery.json';
+
+const CONTACT = {
+  phoneDisplay: '+27 82 975 7411',
+  phoneLink: '+27829757411',
+  email: 'matteo.africangogo@gmail.com'
+};
+
+const GENERAL_CONTACT = {
+  phoneDisplay: '011 452 9958',
+  phoneLink: '+27114529958',
+  website: 'www.stellartrans.co.za'
+};
+
+const services = [
+  {
+    number: '01',
+    title: 'Dry Bulk Tankers',
+    text: 'Purpose-built tanker transport for hazardous and non-hazardous dry bulk products, supported by disciplined loading and delivery procedures.',
+    icon: 'bulk'
+  },
+  {
+    number: '02',
+    title: 'Auger Bulk Tankers',
+    text: 'Controlled discharge solutions for bulk commodities requiring efficient and carefully managed off-loading at customer sites.',
+    icon: 'auger'
+  },
+  {
+    number: '03',
+    title: 'Bulk Liquid Tankers',
+    text: 'Safe road transportation of liquid products using compliant equipment, trained drivers and operational oversight from collection to delivery.',
+    icon: 'liquid'
+  },
+  {
+    number: '04',
+    title: 'Flatbed Transport',
+    text: 'Tri-axle and interlink trailer solutions for specialised, packaged and industrial cargo across local and regional routes.',
+    icon: 'flatbed'
+  },
+  {
+    number: '05',
+    title: 'Enclosed Box Vehicles',
+    text: 'Protected transportation for packaged cargo where security, weather protection and dependable delivery matter.',
+    icon: 'box'
+  },
+  {
+    number: '06',
+    title: 'Tailored Logistics',
+    text: 'Customer-specific transport planning, live communication and operational solutions designed around each product and route.',
+    icon: 'route'
+  }
+];
+
+const safetyPoints = [
+  'SQAS-Africa management safety system implemented since 2003',
+  'Dangerous-goods trained and competent drivers',
+  'Live vehicle tracking, in-cab cameras and front-facing cameras',
+  'Preventative maintenance, inspections and daily defect reporting',
+  'Purpose-built workshop and wash-bay facilities',
+  'Operational communication through collection, transit and delivery'
+];
+
+const operatingControls = [
+  {
+    title: 'Dispatch readiness',
+    text: 'Vehicle, route, product and driver requirements are checked before each movement begins.',
+    icon: 'clipboard'
+  },
+  {
+    title: 'Live visibility',
+    text: 'Tracking and camera systems support timely intervention and regular customer updates.',
+    icon: 'tracking'
+  },
+  {
+    title: 'Mechanical support',
+    text: 'Preventative maintenance, depot workshops and breakdown support protect fleet availability.',
+    icon: 'tools'
+  },
+  {
+    title: 'Safe delivery',
+    text: 'Site procedures, trained drivers and controlled off-loading support safe completion.',
+    icon: 'shield'
+  }
+];
+
+const highlights = [
+  gallery.find(item => item.src.includes('tanker-hero')),
+  gallery.find(item => item.src.includes('stellar-team')),
+  gallery.find(item => item.src.includes('fleet-panorama')),
+  gallery.find(item => item.src.includes('customer-site-delivery')),
+  gallery.find(item => item.src.includes('bulk-trailer-side')),
+  gallery.find(item => item.src.includes('fleet-aerial'))
+].filter(Boolean);
+
+const categories = ['All', 'Fleet', 'Operations', 'People', 'Technology', 'Campaigns'];
+
+function Icon({ name, size = 22 }) {
+  const icons = {
+    phone: <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" />,
+    mail: <><path d="M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/><polyline points="22,6 12,13 2,6"/></>,
+    arrow: <><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></>,
+    shield: <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>,
+    check: <polyline points="20 6 9 17 4 12"/>,
+    menu: <><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></>,
+    close: <><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></>,
+    map: <><polygon points="1 6 8 2 16 6 23 2 23 18 16 22 8 18 1 22 1 6"/><line x1="8" y1="2" x2="8" y2="18"/><line x1="16" y1="6" x2="16" y2="22"/></>,
+    clock: <><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></>,
+    location: <><path d="M21 10c0 7-9 12-9 12S3 17 3 10a9 9 0 1 1 18 0z"/><circle cx="12" cy="10" r="3"/></>,
+    external: <><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></>,
+    clipboard: <><path d="M9 5H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-3"/><rect x="9" y="3" width="6" height="4" rx="2"/><path d="m9 14 2 2 4-4"/></>,
+    tracking: <><circle cx="12" cy="12" r="3"/><path d="M19.4 15a8 8 0 1 0-2.2 3"/><path d="M19 19v-4h-4"/></>,
+    tools: <><path d="M14.7 6.3a4 4 0 0 0-5-5L7.4 3.6l3 3 2.3-2.3a4 4 0 0 1 2 2z"/><path d="m5 19 6.5-6.5"/><path d="m3 21 2-2"/><path d="m14 14 7 7"/></>,
+    bulk: <><path d="M4 8h16l-2 10H6L4 8Z"/><path d="M8 8V4h8v4"/><circle cx="8" cy="20" r="1"/><circle cx="16" cy="20" r="1"/></>,
+    auger: <><path d="M4 5h16v5H4z"/><path d="M7 10v9M17 10v9"/><path d="m10 12 4 2-4 2 4 2"/></>,
+    liquid: <><path d="M12 2s6 7 6 12a6 6 0 1 1-12 0c0-5 6-12 6-12Z"/><path d="M9 15a3 3 0 0 0 3 3"/></>,
+    flatbed: <><path d="M3 15h14l4 3H3z"/><path d="M5 11h12v4H5z"/><circle cx="7" cy="20" r="1"/><circle cx="17" cy="20" r="1"/></>,
+    box: <><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M8 5v14"/></>,
+    route: <><circle cx="5" cy="19" r="2"/><circle cx="19" cy="5" r="2"/><path d="M7 19h4a4 4 0 0 0 4-4v-6a4 4 0 0 1 4-4"/></>
+  };
+  return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{icons[name]}</svg>;
+}
+
+function App() {
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [quoteOpen, setQuoteOpen] = useState(false);
+  const [activeImage, setActiveImage] = useState(null);
+  const [scrolled, setScrolled] = useState(false);
+  const [galleryCategory, setGalleryCategory] = useState('All');
+  const [showAllGallery, setShowAllGallery] = useState(false);
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 24);
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
+  useEffect(() => {
+    document.body.style.overflow = quoteOpen || activeImage ? 'hidden' : '';
+    const onKey = event => {
+      if (event.key === 'Escape') {
+        setQuoteOpen(false);
+        setActiveImage(null);
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => {
+      document.body.style.overflow = '';
+      window.removeEventListener('keydown', onKey);
+    };
+  }, [quoteOpen, activeImage]);
+
+  const whatsappLink = useMemo(() => {
+    const message = encodeURIComponent('Hello Stellar Transport. I would like to request a transport quotation.');
+    return `https://wa.me/${CONTACT.phoneLink.replace('+', '')}?text=${message}`;
+  }, []);
+
+  const filteredGallery = useMemo(() => {
+    const items = galleryCategory === 'All' ? gallery : gallery.filter(item => item.category === galleryCategory);
+    return showAllGallery ? items : items.slice(0, 12);
+  }, [galleryCategory, showAllGallery]);
+
+  const navItems = ['About', 'Services', 'Safety', 'Operations', 'Fleet', 'Contact'];
+
+  const navigate = id => {
+    document.getElementById(id.toLowerCase())?.scrollIntoView({ behavior: 'smooth' });
+    setMenuOpen(false);
+  };
+
+  const changeCategory = category => {
+    setGalleryCategory(category);
+    setShowAllGallery(false);
+  };
+
+  return (
+    <div className="site-shell">
+      <div className="topbar">
+        <div className="container topbar__inner">
+          <span>Trading since 2000</span>
+          <span className="topbar__divider" />
+          <span>Hazardous &amp; non-hazardous transport</span>
+          <a href={`tel:${CONTACT.phoneLink}`}><Icon name="phone" size={14}/> Quote line: {CONTACT.phoneDisplay}</a>
+        </div>
+      </div>
+
+      <header className={`navbar ${scrolled ? 'navbar--scrolled' : ''}`}>
+        <a className="brand" href="#top" aria-label="Stellar Transport home">
+          <img src="/images/stellar-logo-white.png" alt="Stellar Transport" />
+        </a>
+        <nav className={`nav-links ${menuOpen ? 'nav-links--open' : ''}`} aria-label="Main navigation">
+          {navItems.map(item => <button key={item} onClick={() => navigate(item)}>{item}</button>)}
+          <button className="nav-quote" onClick={() => { setQuoteOpen(true); setMenuOpen(false); }}>Request a quote <Icon name="arrow" size={18}/></button>
+        </nav>
+        <button className="menu-button" onClick={() => setMenuOpen(!menuOpen)} aria-label="Toggle navigation menu" aria-expanded={menuOpen}>
+          <Icon name={menuOpen ? 'close' : 'menu'} />
+        </button>
+      </header>
+
+      <main>
+        <section className="hero" id="top">
+          <div className="hero-overlay" />
+          <div className="hero-grid" />
+          <div className="hero-content container">
+            <p className="eyebrow"><span /> Specialist road transport across Southern Africa</p>
+            <h1>Delivering safety.<br/><em>Driving reliability.</em></h1>
+            <p className="hero-copy">Specialist hazardous and non-hazardous road transport backed by trained people, compliant equipment, operational visibility and a safety-first culture.</p>
+            <div className="hero-actions">
+              <button className="button button--primary" onClick={() => setQuoteOpen(true)}>Request a transport quote <Icon name="arrow" size={19}/></button>
+              <button className="button button--ghost" onClick={() => navigate('Services')}>Explore our capabilities</button>
+            </div>
+            <div className="hero-trust">
+              <div><strong>40+</strong><span>years of leadership experience</span></div>
+              <div><strong>2000</strong><span>trading since</span></div>
+              <div><strong>24/7</strong><span>operational support</span></div>
+            </div>
+          </div>
+          <div className="hero-caption">Stellar Transport fleet • Gauteng, South Africa</div>
+        </section>
+
+        <section className="trust-strip" aria-label="Key credentials">
+          <div className="container trust-strip__inner">
+            <span>SQAS-Africa</span><i />
+            <span>Responsible Care</span><i />
+            <span>Dangerous Goods Specialists</span><i />
+            <span>Live Fleet Visibility</span><i />
+            <span>Southern African Capability</span>
+          </div>
+        </section>
+
+        <section className="section about-section" id="about">
+          <div className="container about-grid">
+            <div className="about-visual reveal-card">
+              <img src="/images/gallery/stellar-team.webp" alt="Stellar Transport team at the depot" />
+              <div className="experience-card"><strong>25+</strong><span>years operating as Stellar Transport</span></div>
+              <div className="image-border" />
+            </div>
+            <div className="about-copy">
+              <p className="section-kicker">Built on experience. Driven by responsibility.</p>
+              <h2>A specialist transport partner for demanding products and routes.</h2>
+              <p className="lead">Vasa Financing Corporation (Pty) Ltd, trading as Stellar Transport, has operated since 2000 and specialises in the road transportation of hazardous and non-hazardous products.</p>
+              <p>Our solutions combine specialist vehicles, trained drivers, preventative maintenance, detailed planning and direct customer communication. The result is dependable transport that protects people, products, operations and the environment.</p>
+              <div className="about-pillars">
+                <div><Icon name="shield"/><span><strong>Safety-led</strong> processes throughout the journey</span></div>
+                <div><Icon name="map"/><span><strong>Regional reach</strong> from strategic Southern African locations</span></div>
+                <div><Icon name="clock"/><span><strong>Responsive support</strong> through day and night operations</span></div>
+              </div>
+              <button className="text-link" onClick={() => navigate('Safety')}>See how we protect every journey <Icon name="arrow" size={18}/></button>
+            </div>
+          </div>
+        </section>
+
+        <section className="section services-section" id="services">
+          <div className="container">
+            <div className="section-heading section-heading--light">
+              <div><p className="section-kicker">Transport solutions</p><h2>Specialised capability.<br/>One accountable partner.</h2></div>
+              <p>Every requirement is assessed around the product, loading method, route, compliance needs and delivery environment.</p>
+            </div>
+            <div className="services-grid">
+              {services.map(service => (
+                <article className="service-card" key={service.title}>
+                  <div className="service-card__top"><span className="service-icon"><Icon name={service.icon} size={34}/></span><span className="service-number">{service.number}</span></div>
+                  <h3>{service.title}</h3>
+                  <p>{service.text}</p>
+                  <button onClick={() => setQuoteOpen(true)}>Discuss this service <Icon name="arrow" size={17}/></button>
+                </article>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        <section className="section safety-section" id="safety">
+          <div className="container safety-grid">
+            <div className="safety-copy">
+              <p className="section-kicker">Safety, quality and compliance</p>
+              <h2>Safety is not a claim. It is the system behind every delivery.</h2>
+              <p className="lead">Stellar Transport’s management approach links vehicle condition, driver competence, monitoring, communication and continuous improvement.</p>
+              <div className="safety-list">
+                {safetyPoints.map(point => <div key={point}><span><Icon name="check" size={17}/></span><p>{point}</p></div>)}
+              </div>
+            </div>
+            <div className="safety-visual">
+              <img src="/images/gallery/actros-closeup.webp" alt="Close view of a Stellar Transport truck" />
+              <div className="safety-badge"><Icon name="shield" size={34}/><strong>Safety first</strong><span>From dispatch to controlled off-loading</span></div>
+              <div className="safety-stat"><span>SQAS-Africa since</span><strong>2003</strong></div>
+            </div>
+          </div>
+        </section>
+
+        <section className="operations-section" id="operations">
+          <div className="container">
+            <div className="section-heading operations-heading">
+              <div><p className="section-kicker">Operational control</p><h2>Visibility and discipline at every stage.</h2></div>
+              <p>Technology supports the process, while experienced people remain accountable for each collection, movement and delivery.</p>
+            </div>
+            <div className="operations-layout">
+              <div className="operations-cards">
+                {operatingControls.map(item => (
+                  <article className="operation-card" key={item.title}>
+                    <span><Icon name={item.icon} size={26}/></span>
+                    <div><h3>{item.title}</h3><p>{item.text}</p></div>
+                  </article>
+                ))}
+              </div>
+              <div className="operations-media">
+                <img className="operations-media__primary" src="/images/gallery/customer-site-delivery.webp" alt="Stellar Transport delivery at an industrial customer site" />
+                <img className="operations-media__secondary" src="/images/gallery/digital-wireframe-truck.webp" alt="Digital logistics and truck technology illustration" />
+                <div className="operations-media__label"><span>People + process + technology</span><strong>Reliable execution</strong></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section className="coverage-section">
+          <div className="coverage-bg" />
+          <div className="container coverage-content">
+            <div>
+              <p className="section-kicker">Regional capability</p>
+              <h2>Connecting customers across Southern Africa.</h2>
+              <p>Stellar’s operational footprint is supported by locations in Edenvale, Sasolburg and Lobatse, with transport capability across regional routes according to customer requirements.</p>
+              <div className="country-tags"><span>South Africa</span><span>Botswana</span><span>SADC routes</span><span>Cross-border planning</span><span>Customer-specific solutions</span></div>
+            </div>
+            <div className="route-orbit" aria-hidden="true">
+              <span className="orbit orbit--one"/><span className="orbit orbit--two"/><span className="orbit orbit--three"/>
+              <div className="route-center"><strong>STELLAR</strong><span>Southern Africa</span></div>
+              <i className="route-dot route-dot--1"/><i className="route-dot route-dot--2"/><i className="route-dot route-dot--3"/>
+            </div>
+          </div>
+        </section>
+
+        <section className="section fleet-section" id="fleet">
+          <div className="container">
+            <div className="section-heading">
+              <div><p className="section-kicker">Our fleet</p><h2>Built to move safely.<br/>Maintained to perform reliably.</h2></div>
+              <p>Real vehicles, real operational capability and a fleet built around specialist transport requirements.</p>
+            </div>
+            <div className="featured-gallery">
+              {highlights.map((image, index) => (
+                <button className={`featured-gallery__item featured-gallery__item--${index + 1}`} key={image.src} onClick={() => setActiveImage(image)}>
+                  <img src={image.thumb} alt={image.alt} loading={index > 1 ? 'lazy' : 'eager'}/>
+                  <span><small>{image.category}</small>{image.alt}<Icon name="external" size={16}/></span>
+                </button>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        <section className="people-section">
+          <div className="container people-grid">
+            <div className="people-image"><img src="/images/gallery/stellar-team-wide.webp" alt="Stellar Transport staff and operations team" /></div>
+            <div className="people-copy">
+              <p className="section-kicker">The people behind every delivery</p>
+              <h2>Experience, accountability and a shared safety culture.</h2>
+              <p>Transport performance depends on more than vehicles. Drivers, controllers, technical teams and support staff work together to keep every movement compliant, visible and responsive.</p>
+              <div className="people-values"><span>Service excellence</span><span>Trust</span><span>Support</span><span>Reliability</span><span>Purpose</span></div>
+            </div>
+          </div>
+        </section>
+
+        <section className="recognition-section">
+          <div className="container recognition-grid">
+            <div>
+              <p className="section-kicker">Recognition and trust</p>
+              <h2>Industry experience recognised through service.</h2>
+            </div>
+            <div className="award"><span>2013</span><p>AEL Mining Services<br/><strong>Hauler of the Year</strong></p></div>
+            <div className="award"><span>2015</span><p>CAIA Responsible Care<br/><strong>Hauler of the Year</strong></p></div>
+            <div className="award"><span>2017</span><p>Sasol recognition for<br/><strong>Outstanding Service &amp; Support</strong></p></div>
+          </div>
+        </section>
+
+        <section className="section full-gallery-section" id="gallery">
+          <div className="container">
+            <div className="section-heading gallery-heading">
+              <div><p className="section-kicker">Stellar in action</p><h2>Fleet, people, operations and brand.</h2></div>
+              <p>All 30 supplied images are included here and optimised for fast loading on desktop and mobile.</p>
+            </div>
+            <div className="gallery-filters" role="group" aria-label="Filter gallery">
+              {categories.map(category => <button className={galleryCategory === category ? 'active' : ''} key={category} onClick={() => changeCategory(category)}>{category}</button>)}
+            </div>
+            <div className="gallery-masonry">
+              {filteredGallery.map((image, index) => (
+                <button className={`gallery-card gallery-card--${(index % 7) + 1}`} key={image.src} onClick={() => setActiveImage(image)}>
+                  <img src={image.thumb} alt={image.alt} loading="lazy"/>
+                  <span><small>{image.category}</small>{image.alt}<Icon name="external" size={16}/></span>
+                </button>
+              ))}
+            </div>
+            {(galleryCategory === 'All' ? gallery.length : gallery.filter(item => item.category === galleryCategory).length) > 12 && (
+              <div className="gallery-more"><button className="button button--outline" onClick={() => setShowAllGallery(!showAllGallery)}>{showAllGallery ? 'Show fewer images' : 'View the complete gallery'} <Icon name="arrow" size={18}/></button></div>
+            )}
+          </div>
+        </section>
+
+        <section className="quote-banner" id="contact">
+          <div className="container quote-banner__inner">
+            <div>
+              <p className="section-kicker">Start the conversation</p>
+              <h2>Tell us what needs to move.<br/>We’ll help plan the right solution.</h2>
+            </div>
+            <button className="button button--white" onClick={() => setQuoteOpen(true)}>Request a quote <Icon name="arrow" size={19}/></button>
+          </div>
+          <div className="container contact-row">
+            <a href={`tel:${CONTACT.phoneLink}`}><Icon name="phone"/><span><small>Prototype quote line</small>{CONTACT.phoneDisplay}</span></a>
+            <a href={`mailto:${CONTACT.email}`}><Icon name="mail"/><span><small>Prototype quote email</small>{CONTACT.email}</span></a>
+            <a href={whatsappLink} target="_blank" rel="noreferrer"><span className="wa-mark">WA</span><span><small>Message us</small>WhatsApp quote enquiry</span></a>
+          </div>
+        </section>
+      </main>
+
+      <footer>
+        <div className="container footer-grid">
+          <div className="footer-brand"><img src="/images/stellar-logo-white.png" alt="Stellar Transport"/><p>Specialist transportation of hazardous and non-hazardous products across Southern Africa.</p></div>
+          <div><h4>Company</h4><button onClick={() => navigate('About')}>About</button><button onClick={() => navigate('Safety')}>Safety &amp; quality</button><button onClick={() => navigate('Fleet')}>Fleet</button><button onClick={() => navigate('Gallery')}>Gallery</button></div>
+          <div><h4>Locations</h4><span className="footer-location">Edenvale, Gauteng</span><span className="footer-location">Sasolburg, Free State</span><span className="footer-location">Lobatse, Botswana</span></div>
+          <div><h4>Contact</h4><a href={`tel:${GENERAL_CONTACT.phoneLink}`}>Office: {GENERAL_CONTACT.phoneDisplay}</a><a href={`tel:${CONTACT.phoneLink}`}>Quote line: {CONTACT.phoneDisplay}</a><a href={`mailto:${CONTACT.email}`}>{CONTACT.email}</a><button onClick={() => setQuoteOpen(true)}>Request a quote</button></div>
+        </div>
+        <div className="container footer-bottom"><span>© {new Date().getFullYear()} Vasa Financing Corporation (Pty) Ltd trading as Stellar Transport.</span><span>React + Express website prototype prepared for management review.</span></div>
+      </footer>
+
+      <a className="floating-whatsapp" href={whatsappLink} target="_blank" rel="noreferrer" aria-label="Request a quote on WhatsApp">WA</a>
+
+      {quoteOpen && <QuoteModal onClose={() => setQuoteOpen(false)} contact={CONTACT} />}
+      {activeImage && (
+        <div className="lightbox" role="dialog" aria-modal="true" aria-label="Fleet image preview" onClick={() => setActiveImage(null)}>
+          <button onClick={() => setActiveImage(null)} aria-label="Close image"><Icon name="close"/></button>
+          <figure onClick={event => event.stopPropagation()}><img src={activeImage.src} alt={activeImage.alt}/><figcaption><span>{activeImage.category}</span>{activeImage.alt}</figcaption></figure>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function QuoteModal({ onClose, contact }) {
+  const initial = {
+    name: '', company: '', email: '', phone: '', cargo: '', quantity: '', hazardous: '', pickup: '', destination: '', collectionDate: '', deliveryDate: '', service: '', frequency: '', details: '', consent: false, website: ''
+  };
+  const [form, setForm] = useState(initial);
+  const [status, setStatus] = useState({ state: 'idle', message: '', reference: '', whatsappUrl: '', emailUrl: '' });
+
+  const update = event => {
+    const { name, value, type, checked } = event.target;
+    setForm(current => ({ ...current, [name]: type === 'checkbox' ? checked : value }));
+  };
+
+  const submit = async event => {
+    event.preventDefault();
+    setStatus({ state: 'loading', message: 'Sending your enquiry…' });
+    try {
+      const response = await fetch('/api/quotes', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(form)
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.message || 'Unable to send the request.');
+      setStatus({ state: 'success', message: data.message, reference: data.reference, whatsappUrl: data.whatsappUrl, emailUrl: data.emailUrl });
+    } catch (error) {
+      const body = encodeURIComponent(`Hello, I would like a Stellar Transport quotation.\n\nName: ${form.name}\nCompany: ${form.company}\nPhone: ${form.phone}\nCargo: ${form.cargo}\nQuantity: ${form.quantity}\nFrom: ${form.pickup}\nTo: ${form.destination}\nDetails: ${form.details}`);
+      setStatus({
+        state: 'error',
+        message: `${error.message} You can still send the request directly by email or WhatsApp.`,
+        whatsappUrl: `https://wa.me/${contact.phoneLink.replace('+', '')}?text=${body}`,
+        emailUrl: `mailto:${contact.email}?subject=${encodeURIComponent('Stellar Transport quote request')}&body=${body}`
+      });
+    }
+  };
+
+  return (
+    <div className="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="quote-title" onMouseDown={event => event.target === event.currentTarget && onClose()}>
+      <div className="quote-modal">
+        <button className="modal-close" onClick={onClose} aria-label="Close quote form"><Icon name="close"/></button>
+        {status.state === 'success' ? (
+          <div className="quote-success">
+            <span className="success-icon"><Icon name="check" size={34}/></span>
+            <p className="section-kicker">Request received</p>
+            <h2>Thank you, {form.name.split(' ')[0]}.</h2>
+            <p>{status.message}</p>
+            <div className="reference">Quote reference <strong>{status.reference}</strong></div>
+            <div className="success-actions"><a className="button button--primary" href={status.whatsappUrl} target="_blank" rel="noreferrer">Send on WhatsApp</a><a className="button button--outline" href={status.emailUrl}>Open in email</a></div>
+            <button className="text-link" onClick={onClose}>Close</button>
+          </div>
+        ) : (
+          <>
+            <div className="modal-heading"><p className="section-kicker">Transport quotation</p><h2 id="quote-title">Tell us about your load.</h2><p>Provide the important details below so the transport requirement can be assessed accurately.</p></div>
+            <form onSubmit={submit}>
+              <div className="honeypot" aria-hidden="true"><label>Website<input name="website" value={form.website} onChange={update} tabIndex="-1" autoComplete="off"/></label></div>
+              <div className="form-grid">
+                <label>Full name *<input name="name" value={form.name} onChange={update} required maxLength="120" placeholder="Your full name"/></label>
+                <label>Company<input name="company" value={form.company} onChange={update} maxLength="160" placeholder="Company name"/></label>
+                <label>Email address *<input type="email" name="email" value={form.email} onChange={update} required maxLength="180" placeholder="name@company.co.za"/></label>
+                <label>Phone number *<input type="tel" name="phone" value={form.phone} onChange={update} required maxLength="50" placeholder="+27 ..."/></label>
+                <label className="form-wide">Product / cargo *<input name="cargo" value={form.cargo} onChange={update} required maxLength="300" placeholder="What needs to be transported?"/></label>
+                <label>Approximate quantity<input name="quantity" value={form.quantity} onChange={update} maxLength="100" placeholder="Tonnes, litres or units"/></label>
+                <label>Hazardous cargo? *<select name="hazardous" value={form.hazardous} onChange={update} required><option value="">Select</option><option>Yes</option><option>No</option><option>Not sure</option></select></label>
+                <label>Preferred service<select name="service" value={form.service} onChange={update}><option value="">Select</option><option>Dry bulk tanker</option><option>Auger bulk tanker</option><option>Bulk liquid tanker</option><option>Flatbed transport</option><option>Enclosed box vehicle</option><option>Not sure</option></select></label>
+                <label>Frequency<select name="frequency" value={form.frequency} onChange={update}><option value="">Select</option><option>Once-off</option><option>Daily</option><option>Weekly</option><option>Monthly</option><option>Ongoing contract</option><option>Not sure</option></select></label>
+                <label>Collection point *<input name="pickup" value={form.pickup} onChange={update} required maxLength="240" placeholder="Town / site / province"/></label>
+                <label>Delivery point *<input name="destination" value={form.destination} onChange={update} required maxLength="240" placeholder="Town / site / country"/></label>
+                <label>Collection date<input type="date" name="collectionDate" value={form.collectionDate} onChange={update}/></label>
+                <label>Required delivery date<input type="date" name="deliveryDate" value={form.deliveryDate} onChange={update}/></label>
+                <label className="form-wide">Additional details<textarea name="details" value={form.details} onChange={update} maxLength="2500" rows="4" placeholder="Packaging, loading or off-loading requirements, site restrictions, product documentation or anything else we should know."/></label>
+                <label className="form-wide consent-field"><input type="checkbox" name="consent" checked={form.consent} onChange={update} required/><span>I agree that Stellar Transport may use these details to respond to this quotation enquiry. *</span></label>
+              </div>
+              {status.state === 'error' && <div className="form-error"><p>{status.message}</p><a href={status.whatsappUrl} target="_blank" rel="noreferrer">WhatsApp</a><a href={status.emailUrl}>Email</a></div>}
+              <div className="form-footer"><p>The form is routed to {contact.email} and {contact.phoneDisplay} for this prototype.</p><button className="button button--primary" disabled={status.state === 'loading'}>{status.state === 'loading' ? 'Sending…' : 'Submit quote request'} <Icon name="arrow" size={18}/></button></div>
+            </form>
+          </>
+        )}
+      </div>
+    </div>
+  );
+}
+
+export default App;
