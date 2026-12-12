@@ -49,6 +49,9 @@ if (!valid_phone($q['phone'])) json_response(['message' => 'Please enter a valid
 if (!in_array($q['hazardous'], ['Yes','No','Not sure'], true)) json_response(['message' => 'Please select the hazardous cargo status.'], 400);
 if (empty($data['consent'])) json_response(['message' => 'Please confirm consent before submitting the quotation request.'], 400);
 
+$turnstileToken = clean_text($data['turnstileToken'] ?? '', 3000);
+validate_turnstile_or_fail($turnstileToken, client_ip());
+
 $q['reference'] = 'ST-' . date('Ymd') . '-' . strtoupper(bin2hex(random_bytes(3)));
 $q['createdAt'] = gmdate('Y-m-d\TH:i:s\Z');
 $pdf = create_quote_pdf($q);

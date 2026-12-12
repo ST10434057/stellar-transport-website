@@ -44,6 +44,10 @@ DirectoryIndex index.html
   </FilesMatch>
 </IfModule>
 
+<FilesMatch "^(?:lib\.php|turnstile-secrets\.php)$">
+  Require all denied
+</FilesMatch>
+
 <FilesMatch "^(?:\.env|\.git|package(?:-lock)?\.json|composer\.json|composer\.lock)$">
   Require all denied
 </FilesMatch>

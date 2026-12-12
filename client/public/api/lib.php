@@ -44,6 +44,110 @@ function client_ip(): string {
     return 'unknown';
 }
 
+
+
+function stellar_turnstile_settings(): array {
+    static $settings = null;
+    if (is_array($settings)) return $settings;
+    $settings = require __DIR__ . '/turnstile-secrets.php';
+    return is_array($settings) ? $settings : [];
+}
+
+function stellar_turnstile_is_configured(): bool {
+    $cfg = stellar_turnstile_settings();
+    $site = trim((string)($cfg['site_key'] ?? ''));
+    $secret = trim((string)($cfg['secret_key'] ?? ''));
+    return $site !== '' && $secret !== ''
+        && !str_starts_with($site, 'PASTE_')
+        && !str_starts_with($secret, 'PASTE_');
+}
+
+function validate_turnstile_or_fail(string $token, string $remoteIp): void {
+    if (!stellar_turnstile_is_configured()) {
+        json_response([
+            'message' => 'Human verification is not configured on the server. Please contact the Stellar office.',
+            'code' => 'TURNSTILE_FAILED'
+        ], 503);
+    }
+    if ($token === '') {
+        json_response([
+            'message' => 'Please complete the human verification before submitting.',
+            'code' => 'TURNSTILE_FAILED'
+        ], 400);
+    }
+
+    $cfg = stellar_turnstile_settings();
+    $payload = http_build_query([
+        'secret' => (string)$cfg['secret_key'],
+        'response' => $token,
+        'remoteip' => $remoteIp !== 'unknown' ? $remoteIp : '',
+        'idempotency_key' => bin2hex(random_bytes(16)),
+    ]);
+
+    $raw = false;
+    if (function_exists('curl_init')) {
+        $ch = curl_init('https://challenges.cloudflare.com/turnstile/v0/siteverify');
+        curl_setopt_array($ch, [
+            CURLOPT_POST => true,
+            CURLOPT_POSTFIELDS => $payload,
+            CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_CONNECTTIMEOUT => 5,
+            CURLOPT_TIMEOUT => 8,
+            CURLOPT_HTTPHEADER => ['Content-Type: application/x-www-form-urlencoded'],
+        ]);
+        $raw = curl_exec($ch);
+        $httpCode = (int)curl_getinfo($ch, CURLINFO_RESPONSE_CODE);
+        curl_close($ch);
+        if ($raw === false || $httpCode < 200 || $httpCode >= 300) $raw = false;
+    }
+
+    if ($raw === false) {
+        $context = stream_context_create([
+            'http' => [
+                'method' => 'POST',
+                'header' => "Content-Type: application/x-www-form-urlencoded\r\n",
+                'content' => $payload,
+                'timeout' => 8,
+                'ignore_errors' => true,
+            ],
+        ]);
+        $raw = @file_get_contents('https://challenges.cloudflare.com/turnstile/v0/siteverify', false, $context);
+    }
+
+    if ($raw === false) {
+        json_response([
+            'message' => 'Human verification is temporarily unavailable. Please try again.',
+            'code' => 'TURNSTILE_FAILED'
+        ], 503);
+    }
+
+    $result = json_decode((string)$raw, true);
+    if (!is_array($result) || empty($result['success'])) {
+        json_response([
+            'message' => 'Human verification failed or expired. Please try again.',
+            'code' => 'TURNSTILE_FAILED'
+        ], 400);
+    }
+
+    $allowedHosts = array_map('strtolower', array_map('strval', (array)($cfg['allowed_hostnames'] ?? [])));
+    $verifiedHost = strtolower(trim((string)($result['hostname'] ?? '')));
+    if ($allowedHosts && !in_array($verifiedHost, $allowedHosts, true)) {
+        json_response([
+            'message' => 'Human verification could not be confirmed for this website.',
+            'code' => 'TURNSTILE_FAILED'
+        ], 400);
+    }
+
+    $expectedAction = trim((string)($cfg['expected_action'] ?? 'quote_request'));
+    $verifiedAction = trim((string)($result['action'] ?? ''));
+    if ($expectedAction !== '' && $verifiedAction !== '' && $verifiedAction !== $expectedAction) {
+        json_response([
+            'message' => 'Human verification could not be confirmed.',
+            'code' => 'TURNSTILE_FAILED'
+        ], 400);
+    }
+}
+
 function rate_limit_or_fail(string $ip, int $limit = 5, int $windowSeconds = 900): void {
     $dir = rtrim(sys_get_temp_dir(), DIRECTORY_SEPARATOR) . DIRECTORY_SEPARATOR . 'stellar_quote_rate';
     if (!is_dir($dir)) @mkdir($dir, 0700, true);
