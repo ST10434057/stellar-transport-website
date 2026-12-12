@@ -17,7 +17,7 @@ export default defineConfig({
     allowedHosts: additionalAllowedHost ? [additionalAllowedHost] : [],
 
     proxy: {
-      '/api': 'http://localhost:5000'
+      '/api': 'localhost:5000'
     }
   },
 
