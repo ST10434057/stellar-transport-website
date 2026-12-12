@@ -25,6 +25,6 @@ npm run dev
 
 Open [localhost:5173](http://localhost:5173). The Vite client proxies local API requests to Express. The [React entry point](client/src/App.jsx) and [Express API](server/index.js) show the main application paths.
 
-The portfolio source includes the recovered final production, hero and Turnstile updates. Express syntax checks and the Vite production build passed. For PHP hosting, supply your own configuration using the [Turnstile template](client/public/api/turnstile-secrets.php.example).
+The portfolio source includes the recovered final production, hero and Turnstile updates. Express syntax checks and the Vite production build passed. The live fleet hero is included as a web-optimised JPEG. For PHP hosting, supply your own configuration using the [Turnstile template](client/public/api/turnstile-secrets.php.example).
 
 [Earlier GitHub copy](https://github.com/ST10434057/Stellar_Transport_Website_Main)
