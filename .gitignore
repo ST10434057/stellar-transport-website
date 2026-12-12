@@ -8,3 +8,11 @@ server/data/quote-pdfs/
 *.log
 .DS_Store
 .vscode/
+
+# Additional private/security files
+.env
+.env.*
+!server/.env.example
+client/.env
+client/.env.*
+server/data/*.tmp

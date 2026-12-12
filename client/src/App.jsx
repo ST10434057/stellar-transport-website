@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import gallery from './gallery.json';
 
 const CONTACT = {
@@ -159,6 +159,68 @@ function GalleryImage({ image, className = '', eager = false }) {
       onError={handleError}
     />
   );
+}
+
+
+const TURNSTILE_SCRIPT_ID = 'cloudflare-turnstile-script';
+
+function loadTurnstileScript() {
+  if (window.turnstile) return Promise.resolve(window.turnstile);
+  return new Promise((resolve, reject) => {
+    const existing = document.getElementById(TURNSTILE_SCRIPT_ID);
+    if (existing) {
+      existing.addEventListener('load', () => resolve(window.turnstile), { once: true });
+      existing.addEventListener('error', () => reject(new Error('Human verification could not be loaded.')), { once: true });
+      return;
+    }
+    const script = document.createElement('script');
+    script.id = TURNSTILE_SCRIPT_ID;
+    script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+    script.async = true;
+    script.defer = true;
+    script.onload = () => resolve(window.turnstile);
+    script.onerror = () => reject(new Error('Human verification could not be loaded.'));
+    document.head.appendChild(script);
+  });
+}
+
+function TurnstileWidget({ siteKey, onToken, onError, resetKey }) {
+  const containerRef = useRef(null);
+  const widgetIdRef = useRef(null);
+
+  useEffect(() => {
+    if (!siteKey || !containerRef.current) return undefined;
+    let cancelled = false;
+
+    loadTurnstileScript()
+      .then(turnstile => {
+        if (cancelled || !turnstile || !containerRef.current) return;
+        widgetIdRef.current = turnstile.render(containerRef.current, {
+          sitekey: siteKey,
+          action: 'quote_request',
+          theme: 'light',
+          size: 'flexible',
+          callback: token => onToken(token),
+          'expired-callback': () => onToken(''),
+          'timeout-callback': () => onToken(''),
+          'error-callback': () => {
+            onToken('');
+            onError('Human verification could not be completed. Please refresh it and try again.');
+          }
+        });
+      })
+      .catch(error => onError(error.message));
+
+    return () => {
+      cancelled = true;
+      if (window.turnstile && widgetIdRef.current !== null) {
+        try { window.turnstile.remove(widgetIdRef.current); } catch { /* widget already removed */ }
+      }
+      widgetIdRef.current = null;
+    };
+  }, [siteKey, onToken, onError, resetKey]);
+
+  return <div className="turnstile-widget" ref={containerRef} aria-label="Human verification" />;
 }
 
 function App() {
@@ -512,7 +574,7 @@ function App() {
       <footer>
         <div className="container footer-grid">
           <div className="footer-brand"><img src="/images/stellar-logo-white.png" alt="Stellar Transport"/><p>Specialist transportation of hazardous and non-hazardous products across Southern Africa.</p></div>
-          <div><h4>Company</h4><button onClick={() => navigate('About')}>About</button><button onClick={() => navigate('Safety')}>Safety &amp; quality</button><button onClick={() => navigate('Fleet')}>Fleet</button><button onClick={() => navigate('Recruitment')}>Recruitment</button><button onClick={() => navigate('Gallery')}>Gallery</button></div>
+          <div><h4>Company</h4><button onClick={() => navigate('About')}>About</button><button onClick={() => navigate('Safety')}>Safety &amp; quality</button><button onClick={() => navigate('Fleet')}>Fleet</button><button onClick={() => navigate('Recruitment')}>Recruitment</button><button onClick={() => navigate('Gallery')}>Gallery</button><a href="/privacy.html" target="_blank" rel="noreferrer">Privacy notice</a></div>
           <div><h4>Locations</h4><span className="footer-location">Edenvale, Gauteng</span><span className="footer-location">Sasolburg, Free State</span><span className="footer-location">Lobatse, Botswana</span></div>
           <div><h4>Contact</h4><a href={`tel:${GENERAL_CONTACT.phoneLink}`}>Office: {GENERAL_CONTACT.phoneDisplay}</a><a href={`mailto:${CONTACT.email}`}>Quotes: {CONTACT.email}</a><a href={`mailto:${RECRUITMENT.email}`}>Recruitment: {RECRUITMENT.email}</a><button onClick={() => openQuote()}>Request a quote</button></div>
         </div>
@@ -534,27 +596,74 @@ function App() {
 
 function QuoteModal({ onClose, contact, selectedService = '' }) {
   const initial = {
-    name: '', company: '', email: '', phone: '', cargo: '', quantity: '', hazardous: '', pickup: '', destination: '', collectionDate: '', deliveryDate: '', service: selectedService, frequency: '', details: '', consent: false, website: ''
+    name: '', company: '', email: '', phone: '', cargo: '', quantity: '', hazardous: '', pickup: '', destination: '', collectionDate: '', deliveryDate: '', service: selectedService, frequency: '', details: '', consent: false, website: '', turnstileToken: ''
   };
   const [form, setForm] = useState(initial);
+  const [securityConfig, setSecurityConfig] = useState({ loading: true, enabled: false, required: false, siteKey: '', testMode: false });
+  const [turnstileError, setTurnstileError] = useState('');
+  const [turnstileResetKey, setTurnstileResetKey] = useState(0);
   const [status, setStatus] = useState({ state: 'idle', message: '', reference: '', callUrl: '', emailUrl: '', pdfUrl: '', pdfGenerated: false, emailSent: false, pdfEmailAttached: false, smsSent: false, pdfSmsLinkSent: false, pdfSmsMediaSent: false, smsMode: '', smsRecipientCount: 0, smsDeliveredCount: 0, emailConfigured: false, emailVerified: false, smsConfigured: false });
+
+  useEffect(() => {
+    let cancelled = false;
+    fetch('/api/config', { headers: { Accept: 'application/json' } })
+      .then(response => response.ok ? response.json() : Promise.reject(new Error('Security configuration could not be loaded.')))
+      .then(data => {
+        if (cancelled) return;
+        setSecurityConfig({
+          loading: false,
+          enabled: Boolean(data.turnstile?.enabled),
+          required: Boolean(data.turnstile?.required),
+          siteKey: data.turnstile?.siteKey || '',
+          testMode: Boolean(data.turnstile?.testMode)
+        });
+      })
+      .catch(error => {
+        if (cancelled) return;
+        setSecurityConfig({ loading: false, enabled: false, required: true, siteKey: '', testMode: false });
+        setTurnstileError(error.message);
+      });
+    return () => { cancelled = true; };
+  }, []);
 
   const update = event => {
     const { name, value, type, checked } = event.target;
     setForm(current => ({ ...current, [name]: type === 'checkbox' ? checked : value }));
   };
 
+  const setTurnstileToken = useCallback(token => {
+    setTurnstileError('');
+    setForm(current => ({ ...current, turnstileToken: token }));
+  }, []);
+
+  const resetTurnstile = () => {
+    setForm(current => ({ ...current, turnstileToken: '' }));
+    setTurnstileResetKey(current => current + 1);
+  };
+
   const submit = async event => {
     event.preventDefault();
+    if (securityConfig.loading) {
+      setStatus({ state: 'error', message: 'Please wait for the security check to load.', callUrl: `tel:${contact.phoneLink}`, emailUrl: `mailto:${contact.email}` });
+      return;
+    }
+    if (securityConfig.required && !form.turnstileToken) {
+      setTurnstileError('Please complete the human verification before submitting.');
+      return;
+    }
+
     setStatus({ state: 'loading', message: 'Sending your enquiry…' });
     try {
       const response = await fetch('/api/quotes', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
         body: JSON.stringify(form)
       });
       const data = await response.json();
-      if (!response.ok) throw new Error(data.message || 'Unable to send the request.');
+      if (!response.ok) {
+        if (data.code === 'TURNSTILE_FAILED') resetTurnstile();
+        throw new Error(data.message || 'Unable to send the request.');
+      }
       setStatus({ state: 'success', message: data.message, reference: data.reference, callUrl: data.callUrl, emailUrl: data.emailUrl, pdfUrl: data.pdfUrl || '', pdfGenerated: Boolean(data.pdfGenerated), emailSent: Boolean(data.emailSent), pdfEmailAttached: Boolean(data.pdfEmailAttached), smsSent: Boolean(data.smsSent), pdfSmsLinkSent: Boolean(data.pdfSmsLinkSent), pdfSmsMediaSent: Boolean(data.pdfSmsMediaSent), smsMode: data.smsMode || '', smsRecipientCount: Number(data.smsRecipientCount || 0), smsDeliveredCount: Number(data.smsDeliveredCount || 0), emailConfigured: Boolean(data.emailConfigured), emailVerified: Boolean(data.emailVerified), smsConfigured: Boolean(data.smsConfigured) });
     } catch (error) {
       const body = encodeURIComponent(`Hello, I would like a Stellar Transport quotation.\n\nName: ${form.name}\nCompany: ${form.company}\nPhone: ${form.phone}\nCargo: ${form.cargo}\nQuantity: ${form.quantity}\nFrom: ${form.pickup}\nTo: ${form.destination}\nDetails: ${form.details}`);
@@ -596,10 +705,10 @@ function QuoteModal({ onClose, contact, selectedService = '' }) {
             <form onSubmit={submit}>
               <div className="honeypot" aria-hidden="true"><label>Website<input name="website" value={form.website} onChange={update} tabIndex="-1" autoComplete="off"/></label></div>
               <div className="form-grid">
-                <label>Full name *<input name="name" value={form.name} onChange={update} required maxLength="120" placeholder="Your full name"/></label>
-                <label>Company<input name="company" value={form.company} onChange={update} maxLength="160" placeholder="Company name"/></label>
-                <label>Email address *<input type="email" name="email" value={form.email} onChange={update} required maxLength="180" placeholder="name@company.co.za"/></label>
-                <label>Phone number *<input type="tel" name="phone" value={form.phone} onChange={update} required maxLength="50" placeholder="+27 ..."/></label>
+                <label>Full name *<input name="name" value={form.name} onChange={update} required maxLength="120" autoComplete="name" placeholder="Your full name"/></label>
+                <label>Company<input name="company" value={form.company} onChange={update} maxLength="160" autoComplete="organization" placeholder="Company name"/></label>
+                <label>Email address *<input type="email" name="email" value={form.email} onChange={update} required maxLength="180" autoComplete="email" placeholder="name@company.co.za"/></label>
+                <label>Phone number *<input type="tel" name="phone" value={form.phone} onChange={update} required maxLength="50" autoComplete="tel" placeholder="+27 ..."/></label>
                 <label className="form-wide">Product / cargo *<input name="cargo" value={form.cargo} onChange={update} required maxLength="300" placeholder="What needs to be transported?"/></label>
                 <label>Approximate quantity<input name="quantity" value={form.quantity} onChange={update} maxLength="100" placeholder="Tonnes, litres or units"/></label>
                 <label>Hazardous cargo? *<select name="hazardous" value={form.hazardous} onChange={update} required><option value="">Select</option><option>Yes</option><option>No</option><option>Not sure</option></select></label>
@@ -608,12 +717,22 @@ function QuoteModal({ onClose, contact, selectedService = '' }) {
                 <label>Collection point *<input name="pickup" value={form.pickup} onChange={update} required maxLength="240" placeholder="Town / site / province"/></label>
                 <label>Delivery point *<input name="destination" value={form.destination} onChange={update} required maxLength="240" placeholder="Town / site / country"/></label>
                 <label>Collection date<input type="date" name="collectionDate" value={form.collectionDate} onChange={update}/></label>
-                <label>Required delivery date<input type="date" name="deliveryDate" value={form.deliveryDate} onChange={update}/></label>
+                <label>Required delivery date<input type="date" name="deliveryDate" min={form.collectionDate || undefined} value={form.deliveryDate} onChange={update}/></label>
                 <label className="form-wide">Additional details<textarea name="details" value={form.details} onChange={update} maxLength="2500" rows="4" placeholder="Packaging, loading or off-loading requirements, site restrictions, product documentation or anything else we should know."/></label>
-                <label className="form-wide consent-field"><input type="checkbox" name="consent" checked={form.consent} onChange={update} required/><span>I agree that Stellar Transport may use these details to respond to this quotation enquiry. *</span></label>
+                <label className="form-wide consent-field"><input type="checkbox" name="consent" checked={form.consent} onChange={update} required/><span>I agree that Stellar Transport may use these details to respond to this quotation enquiry. Read the <a href="/privacy.html" target="_blank" rel="noreferrer">privacy notice</a>. *</span></label>
+                <div className="form-wide human-check">
+                  <div className="human-check__heading"><strong>Security check</strong><span>Helps prevent automated spam and protects the quotation inbox.</span></div>
+                  {securityConfig.loading && <p className="human-check__loading">Loading human verification…</p>}
+                  {!securityConfig.loading && securityConfig.enabled && (
+                    <TurnstileWidget siteKey={securityConfig.siteKey} onToken={setTurnstileToken} onError={setTurnstileError} resetKey={turnstileResetKey}/>
+                  )}
+                  {!securityConfig.loading && !securityConfig.enabled && !securityConfig.required && <p className="human-check__loading">Human verification is disabled for this environment.</p>}
+                  {securityConfig.testMode && <p className="human-check__test">Presentation test mode is active. Replace the Turnstile test keys before the permanent launch.</p>}
+                  {turnstileError && <p className="human-check__error" role="alert">{turnstileError}</p>}
+                </div>
               </div>
               {status.state === 'error' && <div className="form-error"><p>{status.message}</p><a href={status.callUrl}>Call office</a><a href={status.emailUrl}>Email</a></div>}
-              <div className="form-footer"><p>When notifications are configured, the website generates a formal PDF, emails it to Stellar Transport’s quotation team and sends SMS alerts to the designated managers. The public website displays only the main office contact details.</p><button className="button button--primary" disabled={status.state === 'loading'}>{status.state === 'loading' ? 'Sending…' : 'Submit quote request'} <Icon name="arrow" size={18}/></button></div>
+              <div className="form-footer"><p>The website generates a formal PDF, emails it to the authorised quotation team, and retains the request only for the configured business period. Secure PDF links expire automatically.</p><button className="button button--primary" disabled={status.state === 'loading' || securityConfig.loading || (securityConfig.required && !form.turnstileToken)}>{status.state === 'loading' ? 'Sending…' : 'Submit quote request'} <Icon name="arrow" size={18}/></button></div>
             </form>
           </>
         )}

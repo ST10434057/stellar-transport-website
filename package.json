@@ -8,7 +8,8 @@
     "dev": "concurrently \"npm run dev --prefix server\" \"npm run dev --prefix client\"",
     "build": "npm run build --prefix client",
     "start": "npm run start --prefix server",
-    "check": "node --check server/index.js && npm run build --prefix client"
+    "check": "node --check server/index.js && node --check server/pdfQuote.js && npm run build --prefix client",
+    "present": "npm run build && npm run start --prefix server"
   },
   "devDependencies": {
     "concurrently": "^9.1.2"

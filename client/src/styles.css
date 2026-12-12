@@ -510,3 +510,20 @@ footer a:hover {
   .recruitment-roles article { min-height: 0; }
   .floating-call { width: 58px; height: 58px; right: 16px; bottom: 16px; }
 }
+
+/* Security and privacy additions */
+.consent-field a { color: var(--blue-700); text-decoration: underline; font-weight: 800; }
+.human-check { border: 1px solid #cbd9e6; background: #f6fafd; padding: 18px; border-radius: 4px; }
+.human-check__heading { display: flex; align-items: baseline; justify-content: space-between; gap: 18px; margin-bottom: 14px; }
+.human-check__heading strong { color: var(--blue-900); font-size: 13px; }
+.human-check__heading span { color: var(--muted); font-size: 11px; line-height: 1.45; text-align: right; }
+.turnstile-widget { min-height: 65px; display: flex; align-items: center; overflow: hidden; }
+.human-check__loading, .human-check__test, .human-check__error { margin: 10px 0 0; font-size: 11px; line-height: 1.5; }
+.human-check__loading { color: var(--muted); }
+.human-check__test { color: #72530b; background: #fff7d8; border-left: 3px solid #e0ad24; padding: 8px 10px; }
+.human-check__error { color: #a22f24; background: #fff0ed; border-left: 3px solid #d95545; padding: 8px 10px; }
+@media (max-width: 640px) {
+  .human-check__heading { display: block; }
+  .human-check__heading span { display: block; margin-top: 5px; text-align: left; }
+  .turnstile-widget { width: 100%; }
+}
